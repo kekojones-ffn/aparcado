@@ -3,3 +3,5 @@ firma/
 build/
 *.apk
 *.idsig
+.env
+.env.*

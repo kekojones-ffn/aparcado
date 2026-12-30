@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Sube el código y publica la release v1.N con el APK. Uso: GITHUB_TOKEN=... ./publicar.sh "Novedades"
+# Sube el código y publica la release v1.N con el APK. Uso: ./publicar.sh "Novedades"
+# El token sale de .env (GITHUB_TOKEN=...) y nunca se imprime ni aparece en los argumentos de un proceso.
 set -euo pipefail
 cd "$(dirname "$0")"
-: "${GITHUB_TOKEN:?Falta GITHUB_TOKEN}"
+set +x
+if [ -z "${GITHUB_TOKEN:-}" ] && [ -f .env ]; then
+  chmod 400 .env # solo lectura y solo para tu usuario
+  GITHUB_TOKEN=$(sed -n 's/^GITHUB_TOKEN=//p' .env | tail -1 | tr -d "\"' \r")
+fi
+[ -n "${GITHUB_TOKEN:-}" ] || { echo "Falta el token: pégalo en .env detrás de GITHUB_TOKEN="; exit 1; }
+export GITHUB_TOKEN
 NOTAS="${1:?Escribe las novedades entre comillas}"
 REPO=kekojones-ffn/aparcado
 TAG="v1.$(sed -n 's/^VERSION=//p' compilar.sh)"

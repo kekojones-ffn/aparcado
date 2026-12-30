@@ -21,4 +21,4 @@ El historial se guarda solo en el móvil. La app usa internet únicamente para c
 Java sin librerías externas. Hacen falta JDK 17 y Android SDK 35 (`platforms;android-35` y `build-tools;35.0.0`), en `.herramientas/jdk` y `.herramientas/sdk` o en `JAVA_HOME` y `ANDROID_HOME`.
 
 - `./compilar.sh` genera `aparcado.apk`. La primera vez crea una clave en `firma/`, que no se sube al repositorio.
-- `./publicar.sh "Novedades"` sube el código y crea la release `v1.N`. Antes hay que aumentar `VERSION` en `compilar.sh` y confirmar los cambios en git.
+- `./publicar.sh "Novedades"` sube el código y crea la release `v1.N`. Lee el token de GitHub de `.env` (`GITHUB_TOKEN=...`), que tampoco se sube. Antes hay que aumentar `VERSION` en `compilar.sh` y confirmar los cambios en git.
