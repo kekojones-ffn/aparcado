@@ -1,3 +1,6 @@
+# 1.8
+- The map widget now has + and − buttons to zoom in or out, and it remembers the level you choose.
+
 # 1.7
 - The app is now available in English and Spanish. It follows your phone's language, and uses English for any other.
 - Dates and times follow your phone's format.

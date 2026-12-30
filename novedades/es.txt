@@ -1,3 +1,6 @@
+# 1.8
+- El widget de mapa tiene botones + y − para acercarlo o alejarlo, y recuerda el nivel que elijas.
+
 # 1.7
 - La app ya está en español y en inglés. Usa el idioma del móvil; si es otro, se muestra en inglés.
 - Las fechas y las horas siguen el formato de tu móvil.

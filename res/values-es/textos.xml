@@ -113,4 +113,6 @@
     <string name="widget_descripcion">Dónde está tu coche, con sus datos o en un mapa</string>
     <string name="mapa_descripcion">Mapa con la ubicación del coche</string>
     <string name="hoy_ejemplo">Hoy, 18:42</string>
+    <string name="acercar">Acercar el mapa</string>
+    <string name="alejar">Alejar el mapa</string>
 </resources>

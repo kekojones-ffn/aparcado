@@ -113,4 +113,6 @@
     <string name="widget_descripcion">Where your car is, as details or on a map</string>
     <string name="mapa_descripcion">Map showing where your car is</string>
     <string name="hoy_ejemplo">Today, 18:42</string>
+    <string name="acercar">Zoom in</string>
+    <string name="alejar">Zoom out</string>
 </resources>

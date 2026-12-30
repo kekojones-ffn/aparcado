@@ -9,25 +9,74 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** Widget de inicio. Cada uno tiene su modo: datos o mapa. */
 public class Widget extends AppWidgetProvider {
-    private static final String REFRESCAR = "com.kiko.aparcado.REFRESCAR", CARGAR = "com.kiko.aparcado.CARGAR";
+    private static final String REFRESCAR = "com.kiko.aparcado.REFRESCAR", CARGAR = "com.kiko.aparcado.CARGAR",
+            ACERCAR = "com.kiko.aparcado.ACERCAR", ALEJAR = "com.kiko.aparcado.ALEJAR";
+    private static final ExecutorService RED = Executors.newSingleThreadExecutor();
+    private static final AtomicInteger cambios = new AtomicInteger(); // cambios de zoom en marcha
     private static final int FIJO = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
     @Override public void onReceive(Context c, Intent i) {
         if (REFRESCAR.equals(i.getAction()) || Intent.ACTION_LOCALE_CHANGED.equals(i.getAction())) actualizar(c);
         else if (CARGAR.equals(i.getAction())) {
             List<Sitio> l = new Datos(c).sitios();
-            if (!l.isEmpty()) MapaJob.programar(c, l.get(0).id, true);
+            if (!l.isEmpty()) MapaJob.programar(c, l.get(0).id, new Datos(c).zoom(), true);
+        } else if (ACERCAR.equals(i.getAction())) {
+            cambiarZoom(c, 1);
+        } else if (ALEJAR.equals(i.getAction())) {
+            cambiarZoom(c, -1);
         } else super.onReceive(c, i);
+    }
+
+    /** Enseña al momento el mapa que haya, escalado, y descarga el bueno sin esperar a un trabajo programado. */
+    private void cambiarZoom(Context c, int paso) {
+        Datos datos = new Datos(c);
+        int zoom = datos.zoom() + paso;
+        List<Sitio> l = datos.sitios();
+        if (l.isEmpty() || zoom < Mapa.ZOOM_MIN || zoom > Mapa.ZOOM_MAX) return;
+        Sitio s = l.get(0);
+        datos.zoom(zoom);
+        cambios.incrementAndGet();
+        actualizar(c);
+        Handler h = new Handler(Looper.getMainLooper());
+        PendingResult r = goAsync();
+        AtomicBoolean cerrado = new AtomicBoolean();
+        Runnable cerrar = () -> { if (!cerrado.getAndSet(true)) r.finish(); };
+        h.postDelayed(cerrar, 8000); // Android no deja alargar más un aviso
+        RED.execute(() -> {
+            try {
+                if (new Datos(c).zoom() == zoom) Mapa.descargar(c, s, zoom); // si no, ya se ha pulsado otra vez
+            } catch (IOException | RuntimeException e) {
+                Log.w("Aparcado", "No se pudo descargar el zoom " + zoom, e);
+            }
+            h.post(() -> { cambios.decrementAndGet(); actualizar(c); }); // si ha fallado, lo reintenta el trabajo
+            // Solo el nivel siguiente en la misma dirección: OpenStreetMap no permite precargar varios.
+            int siguiente = zoom + paso;
+            try {
+                if (new Datos(c).zoom() == zoom && Mapa.hay(c, s.id, zoom)
+                        && siguiente >= Mapa.ZOOM_MIN && siguiente <= Mapa.ZOOM_MAX) Mapa.descargar(c, s, siguiente);
+            } catch (IOException | RuntimeException e) {
+                Log.w("Aparcado", "No se pudo adelantar el zoom " + siguiente, e);
+            }
+            h.post(cerrar);
+        });
     }
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { actualizar(c); }
@@ -48,8 +97,9 @@ public class Widget extends AppWidgetProvider {
         List<Sitio> l = datos.sitios();
         Sitio s = l.isEmpty() ? null : l.get(0);
         boolean hayMapa = false;
+        int zoom = datos.zoom();
         for (int id : ids) hayMapa |= datos.widgetMapa(id);
-        Bitmap mapa = hayMapa && s != null ? Mapa.imagen(c, s) : null;
+        Bitmap mapa = hayMapa && s != null ? Mapa.imagen(c, s, zoom) : null;
         for (int id : ids) {
             boolean modoMapa = datos.widgetMapa(id);
             Bitmap b = modoMapa ? mapa : null;
@@ -60,8 +110,8 @@ public class Widget extends AppWidgetProvider {
         }
         // OpenStreetMap no permite descargas automáticas en segundo plano: el mapa solo se pide cuando
         // el usuario guarda el sitio (en la notificación o en la app) o pulsa «Cargar mapa».
-        if (hayMapa && s != null && s.confirmado && mapa == null && !UbicacionService.enCurso())
-            MapaJob.programar(c, s.id, false);
+        if (hayMapa && s != null && s.confirmado && !Mapa.hay(c, s.id, zoom)
+                && cambios.get() == 0 && !UbicacionService.enCurso()) MapaJob.programar(c, s.id, zoom, false);
         // «Hoy» y «Ayer» cambian a medianoche. Sin despertar el móvil.
         long medianoche = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
         c.getSystemService(AlarmManager.class).set(AlarmManager.RTC, medianoche + 1000, PendingIntent.getBroadcast(
@@ -84,6 +134,10 @@ public class Widget extends AppWidgetProvider {
         if (mapa != null) {
             v.setImageViewBitmap(R.id.mapa, mapa);
             v.setViewVisibility(R.id.detalle, pequeno ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.zoom, pequeno ? View.GONE : View.VISIBLE);
+            fondo(v, R.id.zoom, d.fondo & 0xFFFFFF | alfa, n.fondo & 0xFFFFFF | alfa);
+            botonZoom(c, v, R.id.alejar, ALEJAR, R.string.alejar, datos.zoom() > Mapa.ZOOM_MIN, d, n);
+            botonZoom(c, v, R.id.acercar, ACERCAR, R.string.acercar, datos.zoom() < Mapa.ZOOM_MAX, d, n);
         } else {
             fondo(v, R.id.icono, d.icono1, n.icono1);
             color(v, R.id.llegar_texto, "setTextColor", d.sobreAcento, n.sobreAcento);
@@ -115,6 +169,14 @@ public class Widget extends AppWidgetProvider {
         }
         if (s != null) v.setOnClickPendingIntent(R.id.llegar, PendingIntent.getActivity(c, 2, s.comoLlegar(), FIJO));
         return v;
+    }
+
+    private static void botonZoom(Context c, RemoteViews v, int id, String accion, int texto, boolean activo,
+            Tema d, Tema n) {
+        color(v, id, "setColorFilter", d.texto, n.texto);
+        v.setInt(id, "setImageAlpha", activo ? 255 : 90);
+        v.setContentDescription(id, c.getString(texto));
+        v.setOnClickPendingIntent(id, PendingIntent.getBroadcast(c, 0, new Intent(c, Widget.class).setAction(accion), FIJO));
     }
 
     private static void color(RemoteViews v, int id, String metodo, int dia, int noche) {

@@ -8,6 +8,15 @@
         android:layout_margin="7dp" android:paddingHorizontal="5dp" android:paddingVertical="1dp"
         android:background="@drawable/w_credito" android:backgroundTint="#D9FFFFFF"
         android:textSize="9sp" android:textColor="#333333" android:text="© OpenStreetMap"/>
+    <LinearLayout android:id="@+id/zoom" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|start" android:layout_margin="8dp" android:background="@drawable/w_icono">
+        <ImageView android:id="@+id/alejar" android:layout_width="42dp" android:layout_height="40dp"
+            android:paddingHorizontal="11dp" android:paddingVertical="10dp" android:src="@drawable/ic_menos"
+            android:contentDescription="@string/alejar"/>
+        <ImageView android:id="@+id/acercar" android:layout_width="42dp" android:layout_height="40dp"
+            android:paddingHorizontal="11dp" android:paddingVertical="10dp" android:src="@drawable/ic_mas"
+            android:contentDescription="@string/acercar"/>
+    </LinearLayout>
     <LinearLayout android:id="@+id/barra" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_gravity="bottom" android:layout_margin="8dp" android:padding="6dp"
         android:gravity="center_vertical" android:background="@drawable/w_boton">

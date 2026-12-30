@@ -17,12 +17,14 @@ public class MapaJob extends JobService {
     private static final int ID = 2;
 
     /** «forzar» reintenta ya, sin esperar a que toque el siguiente intento. */
-    static void programar(Context c, long sitio, boolean forzar) {
+    static void programar(Context c, long sitio, int zoom, boolean forzar) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         JobInfo pendiente = js.getPendingJob(ID);
-        if (!forzar && pendiente != null && pendiente.getExtras().getLong("sitio") == sitio) return;
+        if (!forzar && pendiente != null && pendiente.getExtras().getLong("sitio") == sitio
+                && pendiente.getExtras().getInt("zoom") == zoom) return;
         PersistableBundle e = new PersistableBundle();
         e.putLong("sitio", sitio);
+        e.putInt("zoom", zoom);
         JobInfo.Builder b = new JobInfo.Builder(ID, new ComponentName(c, MapaJob.class))
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setExtras(e);
         if (js.schedule(b.setExpedited(true).build()) != JobScheduler.RESULT_SUCCESS)
@@ -33,10 +35,11 @@ public class MapaJob extends JobService {
         Sitio s = new Datos(this).buscar(p.getExtras().getLong("sitio"));
         if (s == null) return false; // borrado mientras esperaba
         Context c = getApplicationContext();
+        int zoom = p.getExtras().getInt("zoom");
         new Thread(() -> {
             boolean bien = false;
             try {
-                Mapa.descargar(c, s);
+                Mapa.descargar(c, s, zoom);
                 bien = true;
             } catch (IOException | RuntimeException e) {
                 Log.w("Aparcado", "No se pudo descargar el mapa", e);

@@ -29,6 +29,8 @@ class Datos {
 
     boolean widgetMapa(int id) { return prefs.getBoolean("widget_mapa_" + id, false); }
     void widgetMapa(int id, boolean mapa) { prefs.edit().putBoolean("widget_mapa_" + id, mapa).commit(); }
+    int zoom() { return prefs.getInt("zoom", Mapa.ZOOM_INICIAL); }
+    void zoom(int nivel) { prefs.edit().putInt("zoom", nivel).commit(); }
     void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
     int versionNueva() { return prefs.getInt("version", 0); }
@@ -97,7 +99,7 @@ class Datos {
             throw new IllegalStateException(e);
         }
         prefs.edit().putString("sitios", a.toString()).commit();
-        if (l.isEmpty()) Mapa.limpiar(c);
+        if (l.isEmpty()) Mapa.limpiar(c, 0);
         Widget.actualizar(c);
     }
 }
