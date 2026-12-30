@@ -33,6 +33,7 @@ public class MainActivity extends Pantalla {
 
     @Override void repintar() {
         super.repintar();
+        contarNovedades();
         ofrecerActualizacion();
     }
 

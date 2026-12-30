@@ -243,6 +243,55 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         barra = null;
     }
 
+    /** Al abrir la app por primera vez tras actualizarla. */
+    void contarNovedades() {
+        if (ventana != null && ventana.isShowing()) return;
+        List<Novedades> l = Novedades.pendientes(this);
+        if (l.isEmpty()) return;
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setPadding(dp(20), dp(20), dp(20), dp(18));
+        p.setBackground(forma(tema.fondo & 0x00FFFFFF | 0xF0000000, tema.borde, 28));
+        cabecera(p, R.drawable.ic_campana, tema.icono1, "Novedades", "Aparcado 1." + l.get(0).version);
+        LinearLayout lista = new LinearLayout(this);
+        lista.setOrientation(LinearLayout.VERTICAL);
+        ScrollView s = new ScrollView(this);
+        s.addView(lista);
+        p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
+        for (Novedades n : l) {
+            if (l.size() > 1) texto(lista, "Versión 1." + n.version, 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
+            for (String cambio : n.cambios) {
+                LinearLayout f = fila(lista, 10);
+                f.setGravity(Gravity.TOP);
+                f.addView(imagen(R.drawable.ic_ok, tema.texto2, 20, 1));
+                LinearLayout col = new LinearLayout(this);
+                col.setPadding(dp(10), 0, 0, 0);
+                f.addView(col, margen(0, 1, 0));
+                texto(col, cambio, 15, false, tema.texto);
+            }
+        }
+        int version = Actualizador.instalada(this);
+        boton(p, R.drawable.ic_ok, "Entendido", true, () -> {
+            ventana.dismiss();
+            datos.versionVista(version);
+        });
+        flotar(p).setOnCancelListener(x -> datos.versionVista(version));
+    }
+
+    private Dialog flotar(View contenido) {
+        Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(contenido);
+        Window w = d.getWindow();
+        w.setBackgroundDrawableResource(android.R.color.transparent);
+        w.setLayout(getResources().getDisplayMetrics().widthPixels - dp(36), JUSTO);
+        w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        w.getAttributes().setBlurBehindRadius(dp(16));
+        ventana = d;
+        d.show();
+        return d;
+    }
+
     /** Ventana flotante: versión a la izquierda y botón de descarga a la derecha. */
     void ofrecerActualizacion() {
         int version = datos.versionNueva();
@@ -264,14 +313,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         b.setContentDescription("Descargar e instalar la versión 1." + version);
         p.addView(b);
 
-        Dialog d = new Dialog(this);
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        d.setContentView(p);
-        Window w = d.getWindow();
-        w.setBackgroundDrawableResource(android.R.color.transparent);
-        w.setLayout(getResources().getDisplayMetrics().widthPixels - dp(36), JUSTO);
-        w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
-        w.getAttributes().setBlurBehindRadius(dp(16));
+        Dialog d = flotar(p);
         View.OnClickListener descargar = v -> {
             if (!Actualizador.instalar(this, d::dismiss)) { d.dismiss(); return; }
             estado.setText("Descargando…");
@@ -282,8 +324,6 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         b.setOnClickListener(descargar);
         p.setOnClickListener(descargar);
         d.setOnCancelListener(x -> versionDescartada = version);
-        ventana = d;
-        d.show();
     }
 
     // --- Utilidades comunes ---

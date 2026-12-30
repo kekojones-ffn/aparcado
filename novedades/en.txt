@@ -1,0 +1,10 @@
+# 1.6
+- The first time you open the app after an update, a window tells you what has changed.
+
+# 1.5
+- Home screen widget with two modes: details (time and buttons) or map.
+- The map loads when you save a parking spot, or when you tap "Cargar mapa" (Load map). Map data © OpenStreetMap contributors.
+- Choose the mode when you add the widget, or change it later in Settings.
+
+# 1.4
+- Swipe a spot in the history to the right to delete it. If you make a mistake, you can undo it for a few seconds.

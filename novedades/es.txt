@@ -1,0 +1,10 @@
+# 1.6
+- Al abrir la app por primera vez después de actualizarla, una ventana te cuenta qué ha cambiado.
+
+# 1.5
+- Widget para la pantalla de inicio con dos modos: datos (hora y botones) o mapa.
+- El mapa se carga al guardar un aparcamiento o al pulsar «Cargar mapa». Datos del mapa © colaboradores de OpenStreetMap.
+- Elige el modo al colocar el widget o cámbialo después en Ajustes.
+
+# 1.4
+- Desliza una ubicación del historial a la derecha para eliminarla. Si te equivocas, puedes deshacerlo durante unos segundos.

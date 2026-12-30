@@ -33,6 +33,8 @@ class Datos {
 
     int versionNueva() { return prefs.getInt("version", 0); }
     String urlNueva() { return prefs.getString("url", null); }
+    int versionVista() { return prefs.getInt("vista", 0); }
+    void versionVista(int version) { prefs.edit().putInt("vista", version).commit(); }
     int versionAvisada() { return prefs.getInt("avisada", 0); }
     long ultimaRevision() { return prefs.getLong("revision", 0); }
     void avisada(int version) { prefs.edit().putInt("avisada", version).commit(); }

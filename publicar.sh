@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Sube el código y publica la release v1.N con el APK. Uso: ./publicar.sh "What's new" "Novedades"
+# Sube el código y publica la release v1.N con el APK. Uso: ./publicar.sh
+# Las novedades salen del apartado de esa versión en novedades/en.txt y novedades/es.txt.
 # El token sale de .env (GITHUB_TOKEN=...) y nunca se imprime ni aparece en los argumentos de un proceso.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -10,11 +11,12 @@ if [ -z "${GITHUB_TOKEN:-}" ] && [ -f .env ]; then
 fi
 [ -n "${GITHUB_TOKEN:-}" ] || { echo "Falta el token: pégalo en .env detrás de GITHUB_TOKEN="; exit 1; }
 export GITHUB_TOKEN
-EN="${1:?Faltan las novedades en inglés}"
-ES="${2:?Faltan las novedades en español}"
-NOTAS=$(printf '## English\n\n%s\n\n## Español\n\n%s\n' "$EN" "$ES")
 REPO=kekojones-ffn/aparcado
 TAG="v1.$(sed -n 's/^VERSION=//p' compilar.sh)"
+novedades() { awk -v t="# ${TAG#v}" '/^# /{d=($0==t);next} d&&NF' "novedades/$1.txt"; }
+EN=$(novedades en); ES=$(novedades es)
+[ -n "$EN" ] && [ -n "$ES" ] || { echo "Faltan las novedades de $TAG en inglés o en español"; exit 1; }
+NOTAS=$(printf '## English\n\n%s\n\n## Español\n\n%s\n' "$EN" "$ES")
 [ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin confirmar en git"; exit 1; }
 api() { curl -fsS -H @<(printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN") -H 'Accept: application/vnd.github+json' "$@"; }
 if curl -fsS -o /dev/null "https://api.github.com/repos/$REPO/releases/tags/$TAG" 2>/dev/null; then
