@@ -1,5 +1,5 @@
 # 1.11.1
-- Si Android cancela una actualización, Ajustes muestra el motivo completo y un botón para descargarla con el navegador.
+- Corregido: algunos móviles cancelaban la actualización y había que repetirla. Ahora se abre el instalador normal de Android, y también puedes descargarla con el navegador.
 
 # 1.11
 - La foto que haces se añade sola al volver de la cámara, sin pasar por la galería. Es opcional y necesita permiso para ver tus fotos.

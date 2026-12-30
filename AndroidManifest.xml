@@ -13,7 +13,6 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Opcional: para añadir sola la foto recién hecha. Con acceso parcial (el segundo) se elige a mano. -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
@@ -62,7 +61,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
-        <!-- Solo para que la cámara entregue la foto en un archivo temporal, con permiso puntual. -->
+        <!-- Para que la cámara entregue la foto y el instalador lea la actualización, con permiso puntual. -->
         <provider android:name=".Foto" android:authorities="com.kiko.aparcado.foto"
             android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".MapaJob" android:exported="true"

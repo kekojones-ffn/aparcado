@@ -74,6 +74,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     @Override protected void onResume() {
         super.onResume();
         if (Tema.actual(this) != tema) { recreate(); return; }
+        visible = this;
         datos.prefs.registerOnSharedPreferenceChangeListener(this);
         Actualizador.reanudar(this);
         repintar();
@@ -84,7 +85,10 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         super.onDestroy();
     }
 
+    static Pantalla visible; // la que está en primer plano, o null
+
     @Override protected void onPause() {
+        if (visible == this) visible = null;
         datos.prefs.unregisterOnSharedPreferenceChangeListener(this);
         super.onPause();
     }

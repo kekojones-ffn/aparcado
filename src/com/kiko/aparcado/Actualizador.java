@@ -1,17 +1,17 @@
 package com.kiko.aparcado;
 
-import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
+import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -34,9 +34,7 @@ class Actualizador {
     private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
     private static volatile boolean ocupado;
     private static boolean esperaPermiso;
-    static volatile int sesion; // la última instalación pedida
-    /** Ventana de confirmación de Android. Si llega con la app en segundo plano, Android no deja abrirla. */
-    static volatile Intent confirmacion;
+    private static Intent pendiente; // instalador que no se pudo abrir por no estar la app a la vista
 
     static boolean ocupado() { return ocupado; }
 
@@ -102,27 +100,19 @@ class Actualizador {
 
     /** Al volver de dar el permiso para instalar, sigue sin que haya que pulsar otra vez. */
     static void reanudar(Pantalla p) {
-        // Con un margen, para que antes llegue el resultado si se acaba de cancelar.
-        if (confirmacion != null) PRINCIPAL.postDelayed(() -> {
-            if (p.hasWindowFocus()) confirmar(p);
-        }, 800);
+        if (pendiente != null) {
+            Intent i = pendiente;
+            pendiente = null;
+            p.abrir(i);
+        }
         if (!esperaPermiso) return;
         esperaPermiso = false;
         if (p.getPackageManager().canRequestPackageInstalls()) instalar(p, null);
     }
 
-    /** Abre la confirmación pendiente, una sola vez. */
-    private static boolean confirmar(Pantalla p) {
-        Intent i = confirmacion;
-        if (i == null) return false;
-        confirmacion = null;
-        p.abrir(i);
-        return true;
-    }
-
     /** Descarga e instala. Devuelve false si no ha empezado; «fin» se llama en el hilo principal al terminar. */
     static boolean instalar(Pantalla p, Runnable fin) {
-        if (!hayNueva(p) || ocupado || confirmar(p)) return false;
+        if (!hayNueva(p) || ocupado) return false;
         if (!p.getPackageManager().canRequestPackageInstalls()) {
             esperaPermiso = true;
             p.aviso(p.getString(R.string.permite_instalar));
@@ -130,16 +120,16 @@ class Actualizador {
             return false;
         }
         ocupado = true;
-        new Datos(p).falloInstalar(null);
         if (fin == null) p.aviso(p.getString(R.string.descargando_act));
         Context c = p.getApplicationContext();
         String url = new Datos(c).urlNueva();
         new Thread(() -> {
             try {
                 descargar(c, url);
+                PRINCIPAL.post(Actualizador::abrirInstalador);
             } catch (IOException | RuntimeException e) {
                 Log.e("Aparcado", "Fallo al actualizar", e);
-                PRINCIPAL.post(() -> InstalacionReceiver.aviso(c, c.getString(R.string.fallo_descarga)));
+                PRINCIPAL.post(() -> Toast.makeText(c, R.string.fallo_descarga, Toast.LENGTH_LONG).show());
             } finally {
                 ocupado = false;
                 if (fin != null) PRINCIPAL.post(fin);
@@ -149,34 +139,20 @@ class Actualizador {
     }
 
     private static void descargar(Context c, String url) throws IOException {
-        PackageInstaller pi = c.getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams sp =
-                new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        sp.setAppPackageName(c.getPackageName());
-        // Se está actualizando a sí misma: Android puede instalar sin volver a preguntar.
-        sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-        // Los intentos anteriores sin terminar estorbarían a este.
-        for (PackageInstaller.SessionInfo vieja : pi.getMySessions()) {
-            try {
-                pi.abandonSession(vieja.getSessionId());
-            } catch (RuntimeException e) {
-                Log.w("Aparcado", "No se pudo descartar una instalación anterior", e);
-            }
+        try (InputStream in = conectar(url); OutputStream out = new FileOutputStream(Foto.apk(c))) {
+            copiar(in, out);
         }
-        int id = pi.createSession(sp);
-        sesion = id;
-        try (PackageInstaller.Session s = pi.openSession(id)) {
-            try (InputStream in = conectar(url); OutputStream out = s.openWrite("aparcado.apk", 0, -1)) {
-                copiar(in, out);
-                s.fsync(out);
-            }
-            // Mutable porque el sistema añade el resultado; el destino es explícito y privado.
-            s.commit(PendingIntent.getBroadcast(c, 0, new Intent(c, InstalacionReceiver.class),
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE).getIntentSender());
-        } catch (IOException | RuntimeException e) {
-            pi.abandonSession(id);
-            throw e;
-        }
+    }
+
+    /**
+     * Con el instalador normal de Android, igual que al abrir el APK desde el navegador. Con PackageInstaller, algunos
+     * móviles cancelaban la instalación (visto en HyperOS).
+     */
+    private static void abrirInstalador() {
+        Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(Foto.APK, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (Pantalla.visible != null) Pantalla.visible.abrir(i);
+        else pendiente = i;
     }
 
     private static InputStream conectar(String url) throws IOException {

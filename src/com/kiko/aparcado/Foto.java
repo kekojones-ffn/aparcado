@@ -21,15 +21,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Fotos de los sitios, cifradas y privadas de la app. Como proveedor solo ofrece un archivo temporal, donde la app
- * de cámara deja la foto con un permiso puntual.
+ * Fotos de los sitios, cifradas y privadas de la app. Como proveedor solo ofrece dos archivos, con
+ * permiso puntual: el temporal donde la cámara deja la foto y la actualización descargada, para el instalador.
  */
 public class Foto extends ContentProvider {
     static final Uri DESTINO = Uri.parse("content://com.kiko.aparcado.foto/foto.jpg");
+    static final Uri APK = Uri.parse("content://com.kiko.aparcado.foto/aparcado.apk");
     private static final int LADO = 1280, CALIDAD = 80;
     private static final long MAX_BYTES = 50_000_000; // entre todas
     private static final LruCache<Long, Bitmap> MINIATURAS = new LruCache<>(4);
 
+    static File apk(Context c) { return new File(c.getCacheDir(), "aparcado.apk"); }
     static File temporal(Context c) { return new File(c.getCacheDir(), "foto.jpg"); }
     private static String archivo(long id) { return "foto-" + id + ".jpg"; }
     static boolean hay(Context c, long id) { return Archivos.hay(c, archivo(id)); }
@@ -104,10 +106,11 @@ public class Foto extends ContentProvider {
 
     @Override public boolean onCreate() { return true; }
     @Override public ParcelFileDescriptor openFile(Uri u, String modo) throws FileNotFoundException {
+        if (APK.equals(u)) return ParcelFileDescriptor.open(apk(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
         if (!DESTINO.equals(u)) throw new FileNotFoundException();
         return ParcelFileDescriptor.open(temporal(getContext()), ParcelFileDescriptor.parseMode(modo));
     }
-    @Override public String getType(Uri u) { return "image/jpeg"; }
+    @Override public String getType(Uri u) { return APK.equals(u) ? "application/vnd.android.package-archive" : "image/jpeg"; }
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
     @Override public Uri insert(Uri u, ContentValues v) { return null; }
     @Override public int delete(Uri u, String s, String[] a) { return 0; }

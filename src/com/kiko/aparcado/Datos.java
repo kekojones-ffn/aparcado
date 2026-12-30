@@ -39,10 +39,6 @@ class Datos {
     void zoom(int nivel) { prefs.edit().putInt("zoom", nivel).commit(); }
     void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
-    /** Motivo que dio Android al fallar la última instalación, o null. */
-    String falloInstalar() { return prefs.getString("fallo_instalar", null); }
-    void falloInstalar(String motivo) { prefs.edit().putString("fallo_instalar", motivo).commit(); }
-
     /** El permiso para ver las fotos se pide una sola vez; luego se cambia desde Ajustes. */
     boolean fotosPedido() { return prefs.getBoolean("fotos_pedido", false); }
     void fotosYaPedido() { prefs.edit().putBoolean("fotos_pedido", true).commit(); }

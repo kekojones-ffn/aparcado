@@ -1,5 +1,5 @@
 # 1.11.1
-- If Android cancels an update, Settings shows the full reason and a button to download it with your browser.
+- Fixed: some phones canceled the update and it had to be repeated. The standard Android installer now opens instead, and you can also download it with your browser.
 
 # 1.11
 - The photo you take is added automatically when you come back from the camera, without going through the gallery. It is optional and needs permission to see your photos.
