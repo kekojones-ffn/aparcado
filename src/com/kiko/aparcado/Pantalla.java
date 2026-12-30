@@ -40,6 +40,8 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     LinearLayout caja;
     private ScrollView scroll;
     private Dialog ventana;
+    private FrameLayout raiz;
+    private View barra;
     private static int versionDescartada; // no insistir hasta que se vuelva a abrir la app
 
     abstract void pintar();
@@ -55,7 +57,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
         scroll.addView(caja);
-        FrameLayout raiz = new FrameLayout(this);
+        raiz = new FrameLayout(this);
         raiz.setBackground(tema.dibujoFondo());
         raiz.addView(scroll);
         scroll.setOnApplyWindowInsetsListener((v, in) -> {
@@ -113,11 +115,16 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
 
     /** Panel de cristal vertical, separado del anterior. */
     LinearLayout panel() {
+        LinearLayout p = crearPanel();
+        caja.addView(p, margen(LLENO, 0, 12));
+        return p;
+    }
+
+    LinearLayout crearPanel() {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(dp(16), dp(14), dp(16), dp(14));
         p.setBackground(forma(tema.cristal, tema.borde, 26));
-        caja.addView(p, margen(LLENO, 0, 12));
         return p;
     }
 
@@ -209,6 +216,31 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         LinearLayout.LayoutParams l = margen(enFila ? 0 : LLENO, enFila ? 1 : 0, enFila ? 0 : 12);
         if (enFila && en.getChildCount() > 0) l.setMarginStart(dp(8));
         en.addView(b, l);
+    }
+
+    /** Barra inferior durante unos segundos, porque deslizar no pide confirmación. */
+    void ofrecerDeshacer(String mensaje, Runnable deshacer) {
+        quitarBarra();
+        LinearLayout p = new LinearLayout(this);
+        p.setGravity(Gravity.CENTER_VERTICAL);
+        p.setPadding(dp(18), dp(8), dp(8), dp(8));
+        p.setBackground(forma(tema.fondo & 0x00FFFFFF | 0xF2000000, tema.borde, 24));
+        LinearLayout col = new LinearLayout(this);
+        p.addView(col, margen(0, 1.2f, 0));
+        texto(col, mensaje, 14.5f, false, tema.texto);
+        boton(p, R.drawable.ic_deshacer, "Deshacer", true, () -> { quitarBarra(); deshacer.run(); });
+        FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(LLENO, JUSTO, Gravity.BOTTOM);
+        int abajo = raiz.getRootWindowInsets().getInsets(WindowInsets.Type.systemBars()).bottom;
+        l.setMargins(dp(18), 0, dp(18), abajo + dp(14));
+        raiz.addView(p, l);
+        p.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        barra = p;
+        p.postDelayed(() -> { if (barra == p) quitarBarra(); }, 6000);
+    }
+
+    private void quitarBarra() {
+        if (barra != null) raiz.removeView(barra);
+        barra = null;
     }
 
     /** Ventana flotante: versión a la izquierda y botón de descarga a la derecha. */

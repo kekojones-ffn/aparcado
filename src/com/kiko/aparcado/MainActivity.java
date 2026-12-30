@@ -79,7 +79,11 @@ public class MainActivity extends Pantalla {
     }
 
     private void pintarSitio(Sitio s) {
-        LinearLayout p = panel();
+        LinearLayout p = crearPanel();
+        caja.addView(new Deslizable(this, p, () -> {
+            datos.borrar(s.id);
+            ofrecerDeshacer("Ubicación eliminada", () -> datos.restaurar(s));
+        }), margen(LLENO, 0, 12));
         cabecera(p, s.confirmado ? R.drawable.ic_lugar : R.drawable.ic_reloj,
                 s.confirmado ? tema.icono1 : tema.icono2, s.fechaCorta(),
                 s.confirmado ? s.detalle() : "Sin confirmar");

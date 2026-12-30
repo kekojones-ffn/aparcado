@@ -59,6 +59,15 @@ class Datos {
         guardar(l.size() > MAXIMO ? l.subList(0, MAXIMO) : l);
     }
 
+    /** Devuelve a su sitio un aparcamiento recién borrado. */
+    void restaurar(Sitio s) {
+        List<Sitio> l = sitios();
+        l.removeIf(o -> o.id == s.id);
+        l.add(s);
+        l.sort((a, b) -> Long.compare(b.id, a.id));
+        guardar(l);
+    }
+
     void borrar(long id) {
         List<Sitio> l = sitios();
         l.removeIf(s -> s.id == id);
