@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
-    <!-- Solo para buscar, descargar e instalar versiones nuevas desde GitHub. -->
+    <!-- Para las versiones nuevas (GitHub) y, si se usa el widget de mapa, sus imágenes (OpenStreetMap). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -39,6 +39,19 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <receiver android:name=".Widget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
+        </receiver>
+        <activity android:name=".WidgetActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".MapaJob" android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
         <service android:name=".RevisionJob" android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE"/>
         <receiver android:name=".RespuestaReceiver" android:exported="false"/>

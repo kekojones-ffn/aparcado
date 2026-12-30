@@ -53,6 +53,12 @@ class Tema {
         return de(noche ? "pizarra" : "niebla");
     }
 
+    /** El widget cambia solo entre día y noche, así que necesita los dos temas a la vez. */
+    static Tema delWidget(Context c, boolean noche) {
+        String clave = new Datos(c).tema();
+        return SISTEMA.equals(clave) ? de(noche ? "pizarra" : "niebla") : de(clave);
+    }
+
     Drawable dibujoFondo() {
         return new Drawable() {
             private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);

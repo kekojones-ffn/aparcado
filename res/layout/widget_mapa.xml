@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_fondo" android:clipToOutline="true">
+    <ImageView android:id="@+id/mapa" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:contentDescription="Mapa con la ubicación del coche"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end"
+        android:layout_margin="7dp" android:paddingHorizontal="5dp" android:paddingVertical="1dp"
+        android:background="@drawable/w_credito" android:backgroundTint="#D9FFFFFF"
+        android:textSize="9sp" android:textColor="#333333" android:text="© OpenStreetMap"/>
+    <LinearLayout android:id="@+id/barra" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:layout_margin="8dp" android:padding="6dp"
+        android:gravity="center_vertical" android:background="@drawable/w_boton">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginStart="7dp">
+            <TextView android:id="@+id/titulo" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="1" android:ellipsize="end" android:textSize="14sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/detalle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:maxLines="1" android:ellipsize="end" android:textSize="11.5sp"/>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/guardar" android:layout_width="42dp" android:layout_height="42dp"
+            android:layout_marginStart="6dp" android:background="@drawable/w_icono" android:contentDescription="Guardar ahora">
+            <ImageView android:id="@+id/guardar_icono" android:layout_width="20dp" android:layout_height="20dp"
+                android:layout_gravity="center" android:src="@drawable/ic_guardar" android:contentDescription="@null"/>
+        </FrameLayout>
+        <FrameLayout android:id="@+id/llegar" android:layout_width="42dp" android:layout_height="42dp"
+            android:layout_marginStart="6dp" android:background="@drawable/w_icono" android:contentDescription="Cómo llegar">
+            <ImageView android:id="@+id/llegar_icono" android:layout_width="20dp" android:layout_height="20dp"
+                android:layout_gravity="center" android:src="@drawable/ic_ruta" android:contentDescription="@null"/>
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

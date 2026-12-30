@@ -11,8 +11,9 @@ import org.json.JSONException;
 class Datos {
     private static final int MAXIMO = 200;
     final SharedPreferences prefs;
+    private final Context c;
 
-    Datos(Context c) { prefs = c.getSharedPreferences("datos", Context.MODE_PRIVATE); }
+    Datos(Context c) { this.c = c; prefs = c.getSharedPreferences("datos", Context.MODE_PRIVATE); }
 
     String cocheMac() { return prefs.getString("mac", null); }
     String cocheNombre() { return prefs.getString("nombre", null); }
@@ -21,10 +22,14 @@ class Datos {
                 .putBoolean("conectado", false).commit();
     }
     boolean conectado() { return prefs.getBoolean("conectado", false); }
-    void conectado(boolean si) { prefs.edit().putBoolean("conectado", si).commit(); }
+    void conectado(boolean si) { prefs.edit().putBoolean("conectado", si).commit(); Widget.actualizar(c); }
 
     String tema() { return prefs.getString("tema", "aurora"); }
-    void elegirTema(String clave) { prefs.edit().putString("tema", clave).commit(); }
+    void elegirTema(String clave) { prefs.edit().putString("tema", clave).commit(); Widget.actualizar(c); }
+
+    boolean widgetMapa(int id) { return prefs.getBoolean("widget_mapa_" + id, false); }
+    void widgetMapa(int id, boolean mapa) { prefs.edit().putBoolean("widget_mapa_" + id, mapa).commit(); }
+    void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
     int versionNueva() { return prefs.getInt("version", 0); }
     String urlNueva() { return prefs.getString("url", null); }
@@ -90,5 +95,7 @@ class Datos {
             throw new IllegalStateException(e);
         }
         prefs.edit().putString("sitios", a.toString()).commit();
+        if (l.isEmpty()) Mapa.limpiar(c);
+        Widget.actualizar(c);
     }
 }

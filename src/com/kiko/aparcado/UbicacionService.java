@@ -44,6 +44,8 @@ public class UbicacionService extends Service implements LocationListener {
         }
     }
 
+    static boolean enCurso() { return activo != null; }
+
     /** El coche ha vuelto a conectarse: era un corte, o ya te has ido. */
     static void cancelar() {
         if (activo == null) return;
@@ -139,6 +141,7 @@ public class UbicacionService extends Service implements LocationListener {
             else if (actual != null) Avisos.preguntar(this, actual);
         }
         cerrar();
+        Widget.actualizar(this);
     }
 
     private void limpiar() {

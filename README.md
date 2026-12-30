@@ -12,9 +12,13 @@ Requiere Android 13 o posterior y un coche con Bluetooth.
 
 La app busca versiones nuevas una vez al día y avisa con una notificación.
 
+## Widget
+
+Hay un widget para la pantalla de inicio con dos modos: los datos del último aparcamiento o un mapa. Se elige al colocarlo y se cambia en Ajustes. Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+
 ## Privacidad
 
-El historial se guarda solo en el móvil. La app usa internet únicamente para consultar y descargar versiones desde GitHub. Al abrir un sitio en el mapa, su ubicación pasa a la app de mapas.
+El historial se guarda solo en el móvil. La app usa internet para consultar y descargar versiones desde GitHub. Si pones el widget en modo mapa, también pide a OpenStreetMap las imágenes de la zona: verá tu dirección IP y la zona aproximada, no el punto exacto. Al abrir un sitio en el mapa, su ubicación pasa a la app de mapas.
 
 ## Desarrollo
 
