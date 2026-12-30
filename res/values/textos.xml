@@ -87,7 +87,7 @@
     <string name="permite_instalar">Allow Aparcado to install updates, then go back</string>
     <string name="descargando_act">Downloading the update…</string>
     <string name="fallo_descarga">Could not download the update</string>
-    <string name="fallo_instalar">Android could not install the update</string>
+    <string name="fallo_instalar">Android could not install the update. See the reason in Settings</string>
     <string name="aproximada">Approximate location: there was no GPS signal</string>
     <string name="idioma">en</string>
     <string name="tema_aurora">Aurora</string>
@@ -147,4 +147,6 @@
     <string name="ahora_no">Not now</string>
     <string name="buscando_foto">Looking for the photo…</string>
     <string name="vuelve_sola">Take the photo and come back: it is added automatically</string>
+    <string name="fallo_motivo">Android canceled the installation. Try again, or download it with your browser and open it from there.\n\nReason: %1$s</string>
+    <string name="con_navegador">Download with browser</string>
 </resources>

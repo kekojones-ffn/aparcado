@@ -87,7 +87,7 @@
     <string name="permite_instalar">Permite a Aparcado instalar actualizaciones y vuelve atrás</string>
     <string name="descargando_act">Descargando la actualización…</string>
     <string name="fallo_descarga">No se ha podido descargar la actualización</string>
-    <string name="fallo_instalar">Android no ha podido instalar la actualización</string>
+    <string name="fallo_instalar">Android no ha podido instalar la actualización. El motivo está en Ajustes</string>
     <string name="aproximada">Ubicación aproximada: no había señal GPS</string>
     <string name="idioma">es</string>
     <string name="tema_aurora">Aurora</string>
@@ -147,4 +147,6 @@
     <string name="ahora_no">Ahora no</string>
     <string name="buscando_foto">Buscando la foto…</string>
     <string name="vuelve_sola">Haz la foto y vuelve: se añade sola</string>
+    <string name="fallo_motivo">Android ha cancelado la instalación. Vuelve a intentarlo o descárgala con el navegador y ábrela desde allí.\n\nMotivo: %1$s</string>
+    <string name="con_navegador">Descargar con el navegador</string>
 </resources>

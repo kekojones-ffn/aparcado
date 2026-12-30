@@ -72,11 +72,20 @@ public class AjustesActivity extends Pantalla {
         boolean nueva = Actualizador.hayNueva(this);
         cabecera(v, R.drawable.ic_descarga, tema.icono3, "Aparcado " + Version.texto(Actualizador.instalada(this)),
                 nueva ? getString(R.string.disponible, Version.texto(datos.versionNueva())) : null);
+        if (nueva && datos.falloInstalar() != null) {
+            texto(v, getString(R.string.fallo_motivo, datos.falloInstalar()), 14.5f, false, tema.texto2).setPadding(0, dp(12), 0, 0);
+            boton(v, R.drawable.ic_descarga, getString(R.string.con_navegador), false, () -> abrir(new Intent(
+                    Intent.ACTION_VIEW, Uri.parse(datos.urlNueva()))));
+        }
         if (nueva) boton(v, R.drawable.ic_descarga, getString(R.string.descargar), true, () -> Actualizador.instalar(this, null));
         else boton(v, R.drawable.ic_descarga, getString(R.string.buscar_ahora), false, () -> Actualizador.revisar(this, r -> {
             if (!Actualizador.hayNueva(this)) aviso(r); // si la hay, ya aparece el botón y el mensaje lo taparía
         }));
     }
+
+    static boolean visible;
+    @Override protected void onStart() { super.onStart(); visible = true; }
+    @Override protected void onStop() { visible = false; super.onStop(); }
 
     private void opcion(String clave, String nombre, String detalle, int color) {
         boolean elegida = clave.equals(datos.tema());

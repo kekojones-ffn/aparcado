@@ -130,6 +130,7 @@ class Actualizador {
             return false;
         }
         ocupado = true;
+        new Datos(p).falloInstalar(null);
         if (fin == null) p.aviso(p.getString(R.string.descargando_act));
         Context c = p.getApplicationContext();
         String url = new Datos(c).urlNueva();

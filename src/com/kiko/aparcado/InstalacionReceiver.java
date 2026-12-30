@@ -28,7 +28,9 @@ public class InstalacionReceiver extends BroadcastReceiver {
             Actualizador.confirmacion = null;
             String motivo = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             Log.e("Aparcado", "Instalación: " + estado + " " + motivo);
-            aviso(c, c.getString(R.string.fallo_instalar) + " (" + estado + (motivo == null ? "" : ": " + motivo) + ")");
+            // Entero en Ajustes: un mensaje flotante lo cortaría y allí taparía el botón.
+            new Datos(c).falloInstalar(estado + (motivo == null ? "" : ": " + motivo));
+            if (!AjustesActivity.visible) aviso(c, c.getString(R.string.fallo_instalar));
         }
     }
 
