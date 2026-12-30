@@ -17,6 +17,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
 
+    <!-- Para encontrar cámaras que no venían con el móvil. -->
+    <queries>
+        <intent><action android:name="android.media.action.STILL_IMAGE_CAMERA"/></intent>
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
+    </queries>
+
     <application android:label="Aparcado" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Tema" android:allowBackup="false" android:localeConfig="@xml/idiomas">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">

@@ -16,6 +16,12 @@ import java.nio.file.Files;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /** Mapa de los alrededores del último sitio, con teselas de OpenStreetMap. Se guarda cifrado en el móvil. */
 class Mapa {
@@ -77,11 +83,24 @@ class Mapa {
         Bitmap b = Bitmap.createBitmap(ANCHO, ALTO, Bitmap.Config.ARGB_8888);
         Canvas lienzo = new Canvas(b);
         int n = 1 << zoom;
-        for (long ty = Math.floorDiv(y0, TESELA); ty * TESELA < y0 + ALTO; ty++) {
-            for (long tx = Math.floorDiv(x0, TESELA); tx * TESELA < x0 + ANCHO; tx++) {
-                Bitmap t = tesela(c, zoom, Math.floorMod(tx, n), ty);
-                lienzo.drawBitmap(t, tx * TESELA - x0, ty * TESELA - y0, null);
+        ExecutorService red = Executors.newFixedThreadPool(4); // de una en una tardaba 2 o 3 segundos
+        try {
+            Map<long[], Future<Bitmap>> teselas = new LinkedHashMap<>();
+            for (long ty = Math.floorDiv(y0, TESELA); ty * TESELA < y0 + ALTO; ty++) {
+                for (long tx = Math.floorDiv(x0, TESELA); tx * TESELA < x0 + ANCHO; tx++) {
+                    long x = Math.floorMod(tx, n), y = ty;
+                    teselas.put(new long[]{tx * TESELA - x0, ty * TESELA - y0}, red.submit(() -> tesela(c, zoom, x, y)));
+                }
             }
+            for (Map.Entry<long[], Future<Bitmap>> t : teselas.entrySet())
+                lienzo.drawBitmap(t.getValue().get(), t.getKey()[0], t.getKey()[1], null);
+        } catch (ExecutionException e) {
+            throw new IOException(e.getCause());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException(e);
+        } finally {
+            red.shutdownNow();
         }
         recortarCache(c);
         ByteArrayOutputStream out = new ByteArrayOutputStream();

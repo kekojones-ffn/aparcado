@@ -8,6 +8,8 @@ import android.content.ClipData;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -23,12 +25,17 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 
 public class MainActivity extends Pantalla {
     static final String ACTUALIZAR = "com.kiko.aparcado.ACTUALIZAR";
     static final String FOTO = "com.kiko.aparcado.FOTO";
-    private static final int CAMARA = 7;
+    private static final int CAMARA = 7, GALERIA = 8;
     private long fotoId; // sitio para el que está abierta la cámara
     private long abierto; // sitio del historial con las acciones desplegadas
 
@@ -208,21 +215,65 @@ public class MainActivity extends Pantalla {
         try {
             startActivityForResult(i, CAMARA);
         } catch (ActivityNotFoundException e) {
+            otraCamara(i);
+        }
+    }
+
+    /**
+     * Android solo ofrece la cámara preinstalada; las demás hay que nombrarlas una a una. Se buscan las apps que
+     * se anuncian como cámara y admiten devolver una foto. Si no hay ninguna, se elige una foto ya hecha.
+     */
+    private void otraCamara(Intent foto) {
+        PackageManager pm = getPackageManager();
+        Map<String, String> camaras = new LinkedHashMap<>(); // paquete → nombre
+        for (ResolveInfo r : pm.queryIntentActivities(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
+                PackageManager.ResolveInfoFlags.of(0))) {
+            String paquete = r.activityInfo.packageName;
+            if (new Intent(foto).setPackage(paquete).resolveActivity(pm) != null)
+                camaras.put(paquete, r.activityInfo.applicationInfo.loadLabel(pm).toString());
+        }
+        if (camaras.isEmpty()) {
+            aviso(getString(R.string.sin_camara));
+            try {
+                startActivityForResult(new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"), GALERIA);
+            } catch (ActivityNotFoundException e) {
+                aviso(getString(R.string.sin_app));
+            }
+            return;
+        }
+        String[] paquetes = camaras.keySet().toArray(new String[0]);
+        if (paquetes.length == 1) {
+            abrirCamara(foto, paquetes[0]);
+            return;
+        }
+        dialogo().setTitle(R.string.que_camara).setItems(camaras.values().toArray(new String[0]),
+                (d, n) -> abrirCamara(foto, paquetes[n])).show();
+    }
+
+    private void abrirCamara(Intent foto, String paquete) {
+        try {
+            startActivityForResult(new Intent(foto).setPackage(paquete), CAMARA);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.e("Aparcado", "No se pudo abrir " + paquete, e);
             aviso(getString(R.string.sin_app));
         }
     }
 
     @Override protected void onActivityResult(int codigo, int resultado, Intent i) {
-        if (codigo != CAMARA) { super.onActivityResult(codigo, resultado, i); return; }
+        Uri elegida = codigo == GALERIA && i != null ? i.getData() : null;
+        if (codigo != CAMARA && codigo != GALERIA) { super.onActivityResult(codigo, resultado, i); return; }
         long id = fotoId;
         fotoId = 0;
-        if (resultado != RESULT_OK || Foto.temporal(this).length() == 0) {
+        if (resultado != RESULT_OK || elegida == null && Foto.temporal(this).length() == 0) {
             Foto.temporal(this).delete();
             return;
         }
         new Thread(() -> {
             boolean bien = false;
             try {
+                if (elegida != null) try (InputStream in = getContentResolver().openInputStream(elegida)) {
+                    Files.copy(in, Foto.temporal(this).toPath(), StandardCopyOption.REPLACE_EXISTING);
+                }
                 Foto.guardar(getApplicationContext(), id);
                 bien = true;
             } catch (IOException | RuntimeException e) {

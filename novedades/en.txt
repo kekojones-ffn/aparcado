@@ -1,3 +1,7 @@
+# 1.10
+- Fixed: the Photo button did not work on phones without the original camera app. It now uses the one you have and, if it finds none, lets you choose an existing photo.
+- The widget map loads faster, especially when you change the zoom.
+
 # 1.9
 - Your history, notes, photos and maps are now stored encrypted. What you already had is converted automatically. If you change phones, the history cannot be recovered on the new one.
 - Photos take up less space, and together they never exceed 50 MB. At the limit the oldest ones are deleted, but not the spot or its note.

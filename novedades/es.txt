@@ -1,3 +1,7 @@
+# 1.10
+- Corregido: el botón Foto no funcionaba en móviles sin la cámara de fábrica. Ahora usa la que tengas y, si no encuentra ninguna, te deja elegir una foto ya hecha.
+- El mapa del widget carga más rápido, sobre todo al cambiar el zoom.
+
 # 1.9
 - El historial, las notas, las fotos y los mapas se guardan ahora cifrados. Lo que ya tenías se convierte solo. Si cambias de móvil, el historial no se podrá recuperar en el nuevo.
 - Las fotos ocupan menos, y entre todas no pasan de 50 MB. Al llegar al límite se borran las más antiguas, pero no el sitio ni su nota.
