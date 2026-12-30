@@ -1,3 +1,6 @@
+# 1.11
+- The photo you take is added automatically when you come back from the camera, without going through the gallery. It is optional and needs permission to see your photos.
+
 # 1.10.3
 - Fixed: GCam closed when chosen from the Android menu. The app now shows its own menu and opens each camera just as its icon does, once or always.
 - The help message no longer covers the menu buttons.

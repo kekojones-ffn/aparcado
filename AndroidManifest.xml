@@ -15,6 +15,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Opcional: para añadir sola la foto recién hecha. Con acceso parcial (el segundo) se elige a mano. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
 
     <!-- Para encontrar cámaras que no venían con el móvil. -->

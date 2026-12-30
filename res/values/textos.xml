@@ -139,4 +139,12 @@
     <string name="fotos">Photos</string>
     <string name="camara_fija">Always opens when you take a photo</string>
     <string name="camara_preguntar">Ask again</string>
+    <string name="foto_sola">Add the photo automatically</string>
+    <string name="foto_sola_por_que">To add the photo as soon as you take it, Aparcado needs permission to see your photos. Choose “Allow all”.\n\nIt only looks for the one you just took, and it does not leave your phone. Without it, you choose the photo in your gallery.</string>
+    <string name="foto_sola_ajustes">Permission missing: Photos and videos → Allow all</string>
+    <string name="dar_permiso">Open permissions</string>
+    <string name="continuar">Continue</string>
+    <string name="ahora_no">Not now</string>
+    <string name="buscando_foto">Looking for the photo…</string>
+    <string name="vuelve_sola">Take the photo and come back: it is added automatically</string>
 </resources>

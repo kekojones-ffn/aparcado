@@ -139,4 +139,12 @@
     <string name="fotos">Fotos</string>
     <string name="camara_fija">Se abre siempre al hacer una foto</string>
     <string name="camara_preguntar">Volver a preguntar</string>
+    <string name="foto_sola">Añadir la foto sola</string>
+    <string name="foto_sola_por_que">Para añadir la foto en cuanto la hagas, Aparcado necesita permiso para ver tus fotos. Elige «Permitir todo».\n\nSolo busca la que acabas de hacer, y no sale del móvil. Sin el permiso, la eliges tú en la galería.</string>
+    <string name="foto_sola_ajustes">Falta el permiso: Fotos y vídeos → Permitir todo</string>
+    <string name="dar_permiso">Abrir los permisos</string>
+    <string name="continuar">Continuar</string>
+    <string name="ahora_no">Ahora no</string>
+    <string name="buscando_foto">Buscando la foto…</string>
+    <string name="vuelve_sola">Haz la foto y vuelve: se añade sola</string>
 </resources>

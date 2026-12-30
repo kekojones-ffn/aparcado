@@ -1,3 +1,6 @@
+# 1.11
+- La foto que haces se añade sola al volver de la cámara, sin pasar por la galería. Es opcional y necesita permiso para ver tus fotos.
+
 # 1.10.3
 - Corregido: GCam se cerraba al elegirla en el menú de Android. Ahora el menú es de la propia app y abre cada cámara como desde su icono, una vez o siempre.
 - El mensaje de ayuda ya no tapa los botones del menú.

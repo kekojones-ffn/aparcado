@@ -33,14 +33,17 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends Pantalla {
     static final String ACTUALIZAR = "com.kiko.aparcado.ACTUALIZAR";
     static final String FOTO = "com.kiko.aparcado.FOTO";
-    private static final int CAMARA = 7, GALERIA = 8;
+    private static final int CAMARA = 7, GALERIA = 8, PERMISO_FOTOS = 9;
+    private String camaraEnEspera; // se abre al responder al permiso de fotos
     private long fotoId; // sitio para el que está abierta la cámara
     private boolean alVolver, fuera; // esperando a volver de la cámara; la app ha dejado de verse
     private long salida; // cuándo se abrió la cámara
+    private long desde; // lo mismo, en segundos de reloj, para buscar la foto en la galería
     private long abierto; // sitio del historial con las acciones desplegadas
 
     @Override protected void onCreate(Bundle b) {
@@ -55,6 +58,7 @@ public class MainActivity extends Pantalla {
         } else {
             fotoId = b.getLong("foto");
             alVolver = fuera = b.getBoolean("alVolver");
+            desde = b.getLong("desde");
         }
     }
 
@@ -62,6 +66,7 @@ public class MainActivity extends Pantalla {
         super.onSaveInstanceState(b);
         b.putLong("foto", fotoId);
         b.putBoolean("alVolver", alVolver);
+        b.putLong("desde", desde);
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -80,7 +85,12 @@ public class MainActivity extends Pantalla {
         ofrecerActualizacion();
     }
 
-    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { repintar(); }
+    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) {
+        repintar();
+        String paquete = camaraEnEspera;
+        camaraEnEspera = null;
+        if (c == PERMISO_FOTOS && paquete != null) abrirCamara(paquete);
+    }
 
     @Override void pintar() {
         String coche = datos.cocheNombre();
@@ -238,12 +248,27 @@ public class MainActivity extends Pantalla {
     }
 
     private void abrirCamara(String paquete) {
+        if (!tiene(Manifest.permission.READ_MEDIA_IMAGES) && !datos.fotosPedido()) {
+            dialogo().setTitle(R.string.foto_sola).setMessage(R.string.foto_sola_por_que)
+                    .setPositiveButton(R.string.continuar, (d, w) -> {
+                        datos.fotosYaPedido();
+                        camaraEnEspera = paquete;
+                        requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES,
+                                Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED}, PERMISO_FOTOS);
+                    })
+                    .setNegativeButton(R.string.ahora_no, (d, w) -> {
+                        datos.fotosYaPedido();
+                        abrirCamara(paquete);
+                    }).show();
+            return;
+        }
         alVolver = true;
         fuera = false;
         salida = SystemClock.elapsedRealtime();
+        desde = System.currentTimeMillis() / 1000;
         try {
             startActivity(Camaras.icono(this, paquete));
-            aviso(getString(R.string.vuelve));
+            aviso(getString(tiene(Manifest.permission.READ_MEDIA_IMAGES) ? R.string.vuelve_sola : R.string.vuelve));
         } catch (ActivityNotFoundException | SecurityException e) {
             Log.e("Aparcado", "No se pudo abrir " + paquete, e);
             alVolver = false;
@@ -316,13 +341,49 @@ public class MainActivity extends Pantalla {
         fuera = true;
     }
 
-    /** De vuelta de la cámara: se elige la foto recién hecha, que sale la primera. */
+    /** De vuelta de la cámara: se añade la foto recién hecha o, sin permiso para verla, se elige en la galería. */
     @Override protected void onResume() {
         super.onResume();
         if (!alVolver || !fuera) return;
         alVolver = false;
         if (SystemClock.elapsedRealtime() - salida < 2500) aviso(getString(R.string.camara_cerrada)); // no ha dado tiempo a hacer una foto
+        else if (tiene(Manifest.permission.READ_MEDIA_IMAGES)) buscarFoto(fotoId);
         else elegirFoto();
+    }
+
+    /** La cámara puede tardar unos segundos en guardarla: se espera a que aparezca y deje de cambiar de tamaño. */
+    private void buscarFoto(long id) {
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setPadding(dp(20), dp(20), dp(20), dp(18));
+        p.setBackground(forma(tema.fondo | 0xFF000000, tema.borde, 28));
+        texto(p, getString(R.string.buscando_foto), 17, true, tema.texto).setGravity(Gravity.CENTER);
+        Dialog d = flotar(p);
+        AtomicBoolean fin = new AtomicBoolean(); // lo pone quien termina primero: la búsqueda o el usuario
+        d.setOnDismissListener(x -> fin.set(true));
+        boton(p, R.drawable.ic_foto, getString(R.string.elegir_hecha), false, () -> { d.dismiss(); elegirFoto(); });
+        Context app = getApplicationContext();
+        long inicio = desde;
+        new Thread(() -> {
+            Camaras.Hallazgo anterior = null, foto = null;
+            try {
+                for (int i = 0; i < 16 && foto == null && !fin.get(); i++) {
+                    if (i > 0) Thread.sleep(500);
+                    Camaras.Hallazgo h = Camaras.reciente(app, inicio);
+                    if (h != null && h.igual(anterior)) foto = h;
+                    anterior = h;
+                }
+            } catch (InterruptedException | RuntimeException e) {
+                Log.e("Aparcado", "No se pudo buscar la foto", e);
+            }
+            Uri uri = foto == null ? null : foto.uri;
+            runOnUiThread(() -> {
+                if (isDestroyed() || fin.get()) return;
+                d.dismiss();
+                if (uri == null) elegirFoto();
+                else { fotoId = 0; guardarFoto(id, uri); }
+            });
+        }).start();
     }
 
     @Override protected void onActivityResult(int codigo, int resultado, Intent i) {
@@ -334,6 +395,11 @@ public class MainActivity extends Pantalla {
             Foto.temporal(this).delete();
             return;
         }
+        guardarFoto(id, elegida);
+    }
+
+    /** Guarda la elegida o, si es null, la que ha dejado la cámara en el temporal. */
+    private void guardarFoto(long id, Uri elegida) {
         new Thread(() -> {
             boolean bien = false;
             try {
