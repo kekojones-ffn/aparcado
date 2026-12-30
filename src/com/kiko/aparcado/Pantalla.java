@@ -3,6 +3,7 @@ package com.kiko.aparcado;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.content.ActivityNotFoundException;
@@ -17,8 +18,10 @@ import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -36,6 +39,8 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     Tema tema;
     LinearLayout caja;
     private ScrollView scroll;
+    private Dialog ventana;
+    private static int versionDescartada; // no insistir hasta que se vuelva a abrir la app
 
     abstract void pintar();
 
@@ -68,7 +73,13 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         super.onResume();
         if (Tema.actual(this) != tema) { recreate(); return; }
         datos.prefs.registerOnSharedPreferenceChangeListener(this);
+        Actualizador.reanudar(this);
         repintar();
+    }
+
+    @Override protected void onDestroy() {
+        if (ventana != null) ventana.dismiss();
+        super.onDestroy();
     }
 
     @Override protected void onPause() {
@@ -198,6 +209,49 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         LinearLayout.LayoutParams l = margen(enFila ? 0 : LLENO, enFila ? 1 : 0, enFila ? 0 : 12);
         if (enFila && en.getChildCount() > 0) l.setMarginStart(dp(8));
         en.addView(b, l);
+    }
+
+    /** Ventana flotante: versión a la izquierda y botón de descarga a la derecha. */
+    void ofrecerActualizacion() {
+        int version = datos.versionNueva();
+        if (!Actualizador.hayNueva(this) || version == versionDescartada || Actualizador.ocupado()
+                || (ventana != null && ventana.isShowing())) return;
+        LinearLayout p = new LinearLayout(this);
+        p.setGravity(Gravity.CENTER_VERTICAL);
+        p.setPadding(dp(20), dp(18), dp(16), dp(18));
+        p.setBackground(forma(tema.fondo & 0x00FFFFFF | 0xE6000000, tema.borde, 28));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, 0, dp(12), 0);
+        p.addView(col, margen(0, 1, 0));
+        texto(col, "Hay una actualización", 17, true, tema.texto);
+        texto(col, "Versión 1." + version, 15, false, tema.texto);
+        TextView estado = texto(col, "Pulsa para descargar", 13, false, tema.texto2);
+        ImageView b = imagen(R.drawable.ic_descarga, tema.sobreAcento, 56, 15);
+        b.setBackground(forma(tema.acento, 0, 19));
+        b.setContentDescription("Descargar e instalar la versión 1." + version);
+        p.addView(b);
+
+        Dialog d = new Dialog(this);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(p);
+        Window w = d.getWindow();
+        w.setBackgroundDrawableResource(android.R.color.transparent);
+        w.setLayout(getResources().getDisplayMetrics().widthPixels - dp(36), JUSTO);
+        w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        w.getAttributes().setBlurBehindRadius(dp(16));
+        View.OnClickListener descargar = v -> {
+            if (!Actualizador.instalar(this, d::dismiss)) { d.dismiss(); return; }
+            estado.setText("Descargando…");
+            b.setEnabled(false);
+            b.setAlpha(0.5f);
+            p.setEnabled(false);
+        };
+        b.setOnClickListener(descargar);
+        p.setOnClickListener(descargar);
+        d.setOnCancelListener(x -> versionDescartada = version);
+        ventana = d;
+        d.show();
     }
 
     // --- Utilidades comunes ---

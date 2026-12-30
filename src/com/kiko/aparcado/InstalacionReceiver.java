@@ -10,6 +10,11 @@ import android.widget.Toast;
 /** Recibe el resultado de Android al instalar una actualización. */
 public class InstalacionReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) {
+            RevisionJob.programar(c);
+            Avisos.actualizada(c);
+            return;
+        }
         int estado = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (estado == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirmar = i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);

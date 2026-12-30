@@ -28,7 +28,12 @@ public class MainActivity extends Pantalla {
     }
 
     private void atender(Intent i) {
-        if (ACTUALIZAR.equals(i.getAction())) Actualizador.instalar(this);
+        if (ACTUALIZAR.equals(i.getAction())) Actualizador.instalar(this, null);
+    }
+
+    @Override void repintar() {
+        super.repintar();
+        ofrecerActualizacion();
     }
 
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { repintar(); }
@@ -45,12 +50,6 @@ public class MainActivity extends Pantalla {
                 14, false, tema.texto2);
         botonIcono(titulo, R.drawable.ic_ajustes, "Ajustes", () -> startActivity(new Intent(this, AjustesActivity.class)));
 
-        if (Actualizador.hayNueva(this)) {
-            LinearLayout p = panel();
-            cabecera(p, R.drawable.ic_descarga, tema.icono3, "Nueva versión disponible",
-                    "Aparcado 1." + datos.versionNueva());
-            boton(p, R.drawable.ic_descarga, "Actualizar", true, () -> Actualizador.instalar(this));
-        }
         if (!pintarPermisos()) return;
         if (coche == null) {
             LinearLayout p = panel();

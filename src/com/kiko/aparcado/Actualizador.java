@@ -33,6 +33,9 @@ class Actualizador {
     private static final int MAX_BYTES = 50_000_000;
     private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
     private static volatile boolean ocupado;
+    private static boolean esperaPermiso;
+
+    static boolean ocupado() { return ocupado; }
 
     static int instalada(Context c) {
         try {
@@ -94,15 +97,24 @@ class Actualizador {
         }
     }
 
-    static void instalar(Pantalla p) {
-        if (!hayNueva(p) || ocupado) return;
+    /** Al volver de dar el permiso para instalar, sigue sin que haya que pulsar otra vez. */
+    static void reanudar(Pantalla p) {
+        if (!esperaPermiso) return;
+        esperaPermiso = false;
+        if (p.getPackageManager().canRequestPackageInstalls()) instalar(p, null);
+    }
+
+    /** Descarga e instala. Devuelve false si no ha empezado; «fin» se llama en el hilo principal al terminar. */
+    static boolean instalar(Pantalla p, Runnable fin) {
+        if (!hayNueva(p) || ocupado) return false;
         if (!p.getPackageManager().canRequestPackageInstalls()) {
-            p.aviso("Permite a Aparcado instalar actualizaciones, vuelve y pulsa «Actualizar»");
+            esperaPermiso = true;
+            p.aviso("Permite a Aparcado instalar actualizaciones y vuelve atrás");
             p.abrir(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + p.getPackageName())));
-            return;
+            return false;
         }
         ocupado = true;
-        p.aviso("Descargando la actualización…");
+        if (fin == null) p.aviso("Descargando la actualización…");
         Context c = p.getApplicationContext();
         String url = new Datos(c).urlNueva();
         new Thread(() -> {
@@ -113,8 +125,10 @@ class Actualizador {
                 PRINCIPAL.post(() -> InstalacionReceiver.aviso(c, "No se ha podido descargar la actualización"));
             } finally {
                 ocupado = false;
+                if (fin != null) PRINCIPAL.post(fin);
             }
         }).start();
+        return true;
     }
 
     private static void descargar(Context c, String url) throws IOException {
@@ -122,6 +136,8 @@ class Actualizador {
         PackageInstaller.SessionParams sp =
                 new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         sp.setAppPackageName(c.getPackageName());
+        // Se está actualizando a sí misma: Android puede instalar sin volver a preguntar.
+        sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
         int id = pi.createSession(sp);
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream in = conectar(url); OutputStream out = s.openWrite("aparcado.apk", 0, -1)) {
