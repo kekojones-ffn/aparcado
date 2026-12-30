@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
+import android.net.http.HttpResponseCache;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -59,12 +60,17 @@ class Mapa {
         Bitmap b = Bitmap.createBitmap(ANCHO, ALTO, Bitmap.Config.ARGB_8888);
         Canvas lienzo = new Canvas(b);
         int n = 1 << ZOOM;
+        // Guarda las teselas y respeta su caducidad: al aparcar siempre en la misma calle no se repiten.
+        if (HttpResponseCache.getInstalled() == null)
+            HttpResponseCache.install(new File(c.getCacheDir(), "teselas"), 8_000_000);
         for (long ty = Math.floorDiv(y0, TESELA); ty * TESELA < y0 + ALTO; ty++) {
             for (long tx = Math.floorDiv(x0, TESELA); tx * TESELA < x0 + ANCHO; tx++) {
                 Bitmap t = tesela(c, Math.floorMod(tx, n), ty);
                 lienzo.drawBitmap(t, tx * TESELA - x0, ty * TESELA - y0, null);
             }
         }
+        HttpResponseCache cache = HttpResponseCache.getInstalled();
+        if (cache != null) cache.flush();
         // Primero a un temporal, para que el widget nunca lea un archivo a medias.
         File tmp = new File(c.getFilesDir(), "mapa.tmp");
         try (OutputStream out = new FileOutputStream(tmp)) {
@@ -87,11 +93,11 @@ class Mapa {
         // OpenStreetMap exige que cada app se identifique.
         h.setRequestProperty("User-Agent", "Aparcado/1." + Actualizador.instalada(c) + " (Android)");
         try (InputStream in = h.getInputStream()) {
+            // Al bloquear responde 200 con un cartel en vez del mapa.
+            if (h.getHeaderField("x-blocked") != null) throw new IOException("OpenStreetMap ha bloqueado la petición");
             Bitmap b = BitmapFactory.decodeStream(in);
             if (b == null) throw new IOException("Tesela ilegible");
             return b;
-        } finally {
-            h.disconnect();
         }
     }
 }

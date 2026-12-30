@@ -16,10 +16,11 @@ import java.io.IOException;
 public class MapaJob extends JobService {
     private static final int ID = 2;
 
-    static void programar(Context c, long sitio) {
+    /** «forzar» reintenta ya, sin esperar a que toque el siguiente intento. */
+    static void programar(Context c, long sitio, boolean forzar) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         JobInfo pendiente = js.getPendingJob(ID);
-        if (pendiente != null && pendiente.getExtras().getLong("sitio") == sitio) return;
+        if (!forzar && pendiente != null && pendiente.getExtras().getLong("sitio") == sitio) return;
         PersistableBundle e = new PersistableBundle();
         e.putLong("sitio", sitio);
         JobInfo.Builder b = new JobInfo.Builder(ID, new ComponentName(c, MapaJob.class))

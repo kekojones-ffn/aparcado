@@ -19,12 +19,15 @@ import java.util.Map;
 
 /** Widget de inicio. Cada uno tiene su modo: datos o mapa. */
 public class Widget extends AppWidgetProvider {
-    private static final String REFRESCAR = "com.kiko.aparcado.REFRESCAR";
+    private static final String REFRESCAR = "com.kiko.aparcado.REFRESCAR", CARGAR = "com.kiko.aparcado.CARGAR";
     private static final int FIJO = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
     @Override public void onReceive(Context c, Intent i) {
         if (REFRESCAR.equals(i.getAction())) actualizar(c);
-        else super.onReceive(c, i);
+        else if (CARGAR.equals(i.getAction())) {
+            List<Sitio> l = new Datos(c).sitios();
+            if (!l.isEmpty()) MapaJob.programar(c, l.get(0).id, true);
+        } else super.onReceive(c, i);
     }
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { actualizar(c); }
@@ -48,20 +51,25 @@ public class Widget extends AppWidgetProvider {
         for (int id : ids) hayMapa |= datos.widgetMapa(id);
         Bitmap mapa = hayMapa && s != null ? Mapa.imagen(c, s) : null;
         for (int id : ids) {
-            Bitmap b = datos.widgetMapa(id) ? mapa : null;
+            boolean modoMapa = datos.widgetMapa(id);
+            Bitmap b = modoMapa ? mapa : null;
+            boolean cargar = modoMapa && mapa == null && s != null;
             AppWidgetManager.getInstance(c).updateAppWidget(id, new RemoteViews(Map.of(
-                    new SizeF(100, 100), vista(c, datos, s, b, true),
-                    new SizeF(230, 100), vista(c, datos, s, b, false))));
+                    new SizeF(100, 100), vista(c, datos, s, b, cargar, true),
+                    new SizeF(230, 100), vista(c, datos, s, b, cargar, false))));
         }
-        // Mientras se espera por si era un corte todavía no se pide nada a la red.
-        if (hayMapa && s != null && mapa == null && !UbicacionService.enCurso()) MapaJob.programar(c, s.id);
+        // OpenStreetMap no permite descargas automáticas en segundo plano: el mapa solo se pide cuando
+        // el usuario guarda el sitio (en la notificación o en la app) o pulsa «Cargar mapa».
+        if (hayMapa && s != null && s.confirmado && mapa == null && !UbicacionService.enCurso())
+            MapaJob.programar(c, s.id, false);
         // «Hoy» y «Ayer» cambian a medianoche. Sin despertar el móvil.
         long medianoche = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
         c.getSystemService(AlarmManager.class).set(AlarmManager.RTC, medianoche + 1000, PendingIntent.getBroadcast(
                 c, 0, new Intent(c, Widget.class).setAction(REFRESCAR), FIJO));
     }
 
-    private static RemoteViews vista(Context c, Datos datos, Sitio s, Bitmap mapa, boolean pequeno) {
+    private static RemoteViews vista(Context c, Datos datos, Sitio s, Bitmap mapa,
+            boolean cargar, boolean pequeno) {
         Tema d = Tema.delWidget(c, false), n = Tema.delWidget(c, true); // de día y de noche
         RemoteViews v = new RemoteViews(c.getPackageName(), mapa != null ? R.layout.widget_mapa : R.layout.widget_datos);
         int alfa = 0xE6000000;
@@ -85,13 +93,20 @@ public class Widget extends AppWidgetProvider {
         v.setTextViewText(R.id.titulo, s == null ? "Sin guardar" : s.fechaCorta());
         v.setTextViewText(R.id.detalle, s == null ? "Aún no hay ubicación" : !s.confirmado ? "Sin confirmar"
                 : datos.conectado() ? "Último aparcamiento" : "Tu coche está aquí");
-        v.setViewVisibility(R.id.llegar, s == null ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(R.id.guardar, pequeno && s != null ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.llegar, s == null || pequeno && cargar ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.guardar, pequeno && s != null && !cargar ? View.GONE : View.VISIBLE);
 
         v.setOnClickPendingIntent(android.R.id.background,
                 PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), FIJO));
-        v.setOnClickPendingIntent(R.id.guardar, PendingIntent.getForegroundService(c, 0,
-                new Intent(c, UbicacionService.class).putExtra("modo", UbicacionService.MANUAL), FIJO));
+        if (cargar) {
+            v.setImageViewResource(R.id.guardar_icono, R.drawable.ic_mapa);
+            v.setTextViewText(R.id.guardar_texto, "Cargar mapa");
+            v.setOnClickPendingIntent(R.id.guardar, PendingIntent.getBroadcast(c, 0,
+                    new Intent(c, Widget.class).setAction(CARGAR), FIJO));
+        } else {
+            v.setOnClickPendingIntent(R.id.guardar, PendingIntent.getForegroundService(c, 0,
+                    new Intent(c, UbicacionService.class).putExtra("modo", UbicacionService.MANUAL), FIJO));
+        }
         if (s != null) v.setOnClickPendingIntent(R.id.llegar, PendingIntent.getActivity(c, 2, s.comoLlegar(), FIJO));
         return v;
     }

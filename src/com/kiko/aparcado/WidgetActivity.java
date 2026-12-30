@@ -30,7 +30,8 @@ public class WidgetActivity extends Pantalla {
 
         LinearLayout m = panel();
         cabecera(m, R.drawable.ic_mapa, tema.icono3, "Mapa", "El coche en el mapa, con la hora y los botones");
-        texto(m, "El mapa se pide a OpenStreetMap, que verá tu dirección IP y la zona aproximada, no el punto exacto.",
+        texto(m, "Al guardar un aparcamiento, el mapa se pide a OpenStreetMap, que verá tu dirección IP y la zona "
+                + "aproximada, no el punto exacto.",
                 13, false, tema.texto2).setPadding(0, dp(10), 0, 0);
         boton(m, R.drawable.ic_ok, "Usar mapa", true, () -> elegir(true));
     }
