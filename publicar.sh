@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Sube el código y publica la release v1.N con el APK. Uso: GITHUB_TOKEN=... ./publicar.sh "Novedades"
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${GITHUB_TOKEN:?Falta GITHUB_TOKEN}"
+NOTAS="${1:?Escribe las novedades entre comillas}"
+REPO=kekojones-ffn/aparcado
+TAG="v1.$(sed -n 's/^VERSION=//p' compilar.sh)"
+[ -z "$(git status --porcelain)" ] || { echo "Hay cambios sin confirmar en git"; exit 1; }
+api() { curl -fsS -H @<(printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN") -H 'Accept: application/vnd.github+json' "$@"; }
+if curl -fsS -o /dev/null "https://api.github.com/repos/$REPO/releases/tags/$TAG" 2>/dev/null; then
+  echo "$TAG ya está publicada: aumenta VERSION en compilar.sh"; exit 1
+fi
+./compilar.sh
+git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' \
+  push "https://github.com/$REPO.git" HEAD:main
+# Primero en borrador: así nadie recibe el aviso antes de que el APK esté subido.
+ID=$(jq -n --arg t "$TAG" --arg n "$NOTAS" '{tag_name:$t,target_commitish:"main",name:("Aparcado "+$t[1:]),body:$n,draft:true}' |
+  api -X POST "https://api.github.com/repos/$REPO/releases" -d @- | jq -r .id)
+api -X POST -H 'Content-Type: application/vnd.android.package-archive' --data-binary @aparcado.apk \
+  "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=aparcado.apk" | jq -r .state
+api -X PATCH "https://api.github.com/repos/$REPO/releases/$ID" -d '{"draft":false,"make_latest":"true"}' | jq -r .html_url

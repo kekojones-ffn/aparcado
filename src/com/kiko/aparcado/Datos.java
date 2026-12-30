@@ -1,0 +1,85 @@
+package com.kiko.aparcado;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.ArrayList;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
+
+/** Coche, ajustes e historial, solo en el móvil. El historial se toca únicamente desde el hilo principal. */
+class Datos {
+    private static final int MAXIMO = 200;
+    final SharedPreferences prefs;
+
+    Datos(Context c) { prefs = c.getSharedPreferences("datos", Context.MODE_PRIVATE); }
+
+    String cocheMac() { return prefs.getString("mac", null); }
+    String cocheNombre() { return prefs.getString("nombre", null); }
+    void elegirCoche(String mac, String nombre) {
+        prefs.edit().putString("mac", mac).putString("nombre", nombre)
+                .putBoolean("conectado", false).commit();
+    }
+    boolean conectado() { return prefs.getBoolean("conectado", false); }
+    void conectado(boolean si) { prefs.edit().putBoolean("conectado", si).commit(); }
+
+    String tema() { return prefs.getString("tema", "aurora"); }
+    void elegirTema(String clave) { prefs.edit().putString("tema", clave).commit(); }
+
+    int versionNueva() { return prefs.getInt("version", 0); }
+    String urlNueva() { return prefs.getString("url", null); }
+    int versionAvisada() { return prefs.getInt("avisada", 0); }
+    long ultimaRevision() { return prefs.getLong("revision", 0); }
+    void avisada(int version) { prefs.edit().putInt("avisada", version).commit(); }
+    void revisado(int version, String url) {
+        prefs.edit().putInt("version", version).putString("url", url)
+                .putLong("revision", System.currentTimeMillis()).commit();
+    }
+
+    /** Del más reciente al más antiguo. */
+    List<Sitio> sitios() {
+        List<Sitio> r = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(prefs.getString("sitios", "[]"));
+            for (int i = 0; i < a.length(); i++) r.add(new Sitio(a.getJSONObject(i)));
+        } catch (JSONException e) {
+            throw new IllegalStateException("Historial dañado", e);
+        }
+        return r;
+    }
+
+    Sitio buscar(long id) {
+        for (Sitio s : sitios()) if (s.id == id) return s;
+        return null;
+    }
+
+    void anadir(Sitio s) {
+        List<Sitio> l = sitios();
+        l.add(0, s);
+        guardar(l.size() > MAXIMO ? l.subList(0, MAXIMO) : l);
+    }
+
+    void borrar(long id) {
+        List<Sitio> l = sitios();
+        l.removeIf(s -> s.id == id);
+        guardar(l);
+    }
+
+    Sitio confirmar(long id) {
+        List<Sitio> l = sitios();
+        Sitio r = null;
+        for (Sitio s : l) if (s.id == id) { s.confirmado = true; r = s; }
+        guardar(l);
+        return r;
+    }
+
+    private void guardar(List<Sitio> l) {
+        JSONArray a = new JSONArray();
+        try {
+            for (Sitio s : l) a.put(s.json());
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        prefs.edit().putString("sitios", a.toString()).commit();
+    }
+}

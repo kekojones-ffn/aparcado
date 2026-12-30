@@ -1,0 +1,233 @@
+package com.kiko.aparcado;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothManager;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Insets;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Base de las dos pantallas: tema, fondo y piezas visuales. */
+abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
+    static final int LLENO = LinearLayout.LayoutParams.MATCH_PARENT, JUSTO = LinearLayout.LayoutParams.WRAP_CONTENT;
+
+    Datos datos;
+    Tema tema;
+    LinearLayout caja;
+    private ScrollView scroll;
+
+    abstract void pintar();
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        datos = new Datos(this);
+        tema = Tema.actual(this);
+        caja = new LinearLayout(this);
+        caja.setOrientation(LinearLayout.VERTICAL);
+        caja.setPadding(dp(18), dp(12), dp(18), dp(24));
+        scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        scroll.addView(caja);
+        FrameLayout raiz = new FrameLayout(this);
+        raiz.setBackground(tema.dibujoFondo());
+        raiz.addView(scroll);
+        scroll.setOnApplyWindowInsetsListener((v, in) -> {
+            Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(s.left, s.top, s.right, s.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(raiz);
+        int claras = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        getWindow().getInsetsController().setSystemBarsAppearance(tema.oscuro ? 0 : claras, claras);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (Tema.actual(this) != tema) { recreate(); return; }
+        datos.prefs.registerOnSharedPreferenceChangeListener(this);
+        repintar();
+    }
+
+    @Override protected void onPause() {
+        datos.prefs.unregisterOnSharedPreferenceChangeListener(this);
+        super.onPause();
+    }
+
+    @Override public void onSharedPreferenceChanged(SharedPreferences p, String clave) { repintar(); }
+
+    void repintar() {
+        int y = scroll.getScrollY();
+        caja.removeAllViews();
+        pintar();
+        scroll.post(() -> scroll.scrollTo(0, y));
+    }
+
+    // --- Piezas ---
+
+    int dp(float n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+
+    private RippleDrawable forma(int relleno, int borde, float radio) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(relleno);
+        g.setCornerRadius(dp(radio));
+        if (borde != 0) g.setStroke(dp(1), borde);
+        GradientDrawable mascara = new GradientDrawable();
+        mascara.setColor(0xFFFFFFFF);
+        mascara.setCornerRadius(dp(radio));
+        return new RippleDrawable(ColorStateList.valueOf(tema.pulsacion()), g, mascara);
+    }
+
+    /** Panel de cristal vertical, separado del anterior. */
+    LinearLayout panel() {
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setPadding(dp(16), dp(14), dp(16), dp(14));
+        p.setBackground(forma(tema.cristal, tema.borde, 26));
+        caja.addView(p, margen(LLENO, 0, 12));
+        return p;
+    }
+
+    LinearLayout.LayoutParams margen(int ancho, float peso, int arriba) {
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(ancho, JUSTO, peso);
+        l.topMargin = dp(arriba);
+        return l;
+    }
+
+    LinearLayout fila(LinearLayout en, int arriba) {
+        LinearLayout f = new LinearLayout(this);
+        f.setGravity(Gravity.CENTER_VERTICAL);
+        en.addView(f, margen(LLENO, 0, arriba));
+        return f;
+    }
+
+    TextView texto(LinearLayout en, String t, float sp, boolean fuerte, int color) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(sp);
+        v.setTextColor(color);
+        if (fuerte) v.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        en.addView(v, new LinearLayout.LayoutParams(LLENO, JUSTO));
+        return v;
+    }
+
+    void seccion(String t) {
+        TextView v = texto(caja, t, 17, true, tema.texto);
+        v.setPadding(dp(4), dp(26), 0, 0);
+        v.setAccessibilityHeading(true);
+    }
+
+    private ImageView imagen(int icono, int color, int lado, int relleno) {
+        ImageView i = new ImageView(this);
+        i.setImageResource(icono);
+        i.setImageTintList(ColorStateList.valueOf(color));
+        i.setPadding(dp(relleno), dp(relleno), dp(relleno), dp(relleno));
+        i.setLayoutParams(new LinearLayout.LayoutParams(dp(lado), dp(lado)));
+        return i;
+    }
+
+    /** Fila con icono de color, título y detalle. */
+    LinearLayout cabecera(LinearLayout en, int icono, int color, String titulo, String detalle) {
+        LinearLayout f = fila(en, 0);
+        ImageView i = imagen(icono, 0xFFFFFFFF, 44, 11);
+        i.setBackground(forma(color, 0, 15));
+        f.addView(i);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(dp(12), 0, dp(6), 0);
+        f.addView(col, margen(0, 1, 0));
+        texto(col, titulo, 16, true, tema.texto);
+        if (detalle != null) texto(col, detalle, 13, false, tema.texto2);
+        return f;
+    }
+
+    void botonIcono(LinearLayout en, int icono, String descripcion, Runnable r) {
+        ImageView i = imagen(icono, tema.texto, 48, 13);
+        i.setBackground(forma(tema.cristal, tema.borde, 17));
+        i.setContentDescription(descripcion);
+        i.setOnClickListener(v -> r.run());
+        en.addView(i);
+    }
+
+    /** Botón con icono. En una fila se reparte el ancho. */
+    void boton(LinearLayout en, int icono, String t, boolean principal, Runnable r) {
+        boolean enFila = en.getOrientation() == LinearLayout.HORIZONTAL;
+        int color = principal ? tema.sobreAcento : tema.texto;
+        LinearLayout b = new LinearLayout(this);
+        b.setGravity(Gravity.CENTER);
+        b.setMinimumHeight(dp(50));
+        b.setPadding(dp(10), dp(8), dp(12), dp(8));
+        b.setBackground(principal ? forma(tema.acento, 0, 19) : forma(tema.cristal, tema.borde, 19));
+        b.addView(imagen(icono, color, 20, 0));
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextSize(14.5f);
+        v.setTextColor(color);
+        v.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        v.setPadding(dp(8), 0, 0, 0);
+        b.addView(v);
+        b.setOnClickListener(x -> r.run());
+        b.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View h, android.view.accessibility.AccessibilityNodeInfo n) {
+                super.onInitializeAccessibilityNodeInfo(h, n);
+                n.setClassName("android.widget.Button");
+            }
+        });
+        LinearLayout.LayoutParams l = margen(enFila ? 0 : LLENO, enFila ? 1 : 0, enFila ? 0 : 12);
+        if (enFila && en.getChildCount() > 0) l.setMarginStart(dp(8));
+        en.addView(b, l);
+    }
+
+    // --- Utilidades comunes ---
+
+    AlertDialog.Builder dialogo() {
+        return new AlertDialog.Builder(this, tema.oscuro ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);
+    }
+
+    boolean tiene(String permiso) { return checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED; }
+    void aviso(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
+
+    void abrir(Intent i) {
+        try { startActivity(i); } catch (ActivityNotFoundException e) { aviso("No hay ninguna app para abrirlo"); }
+    }
+
+    void elegirCoche() {
+        if (!tiene(Manifest.permission.BLUETOOTH_CONNECT)) { aviso("Falta el permiso de Bluetooth"); return; }
+        List<BluetoothDevice> l = new ArrayList<>(
+                getSystemService(BluetoothManager.class).getAdapter().getBondedDevices());
+        if (l.isEmpty()) {
+            aviso("No hay dispositivos. Enciende el Bluetooth y empareja antes la radio.");
+            return;
+        }
+        String[] nombres = new String[l.size()];
+        for (int i = 0; i < nombres.length; i++) {
+            String n = l.get(i).getAlias();
+            nombres[i] = n != null ? n : l.get(i).getAddress();
+        }
+        dialogo().setTitle("¿Cuál es la radio de tu coche?")
+                .setItems(nombres, (d, i) -> datos.elegirCoche(l.get(i).getAddress(), nombres[i])).show();
+    }
+}

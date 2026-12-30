@@ -1,0 +1,24 @@
+# Aparcado
+
+App Android que pregunta si quieres guardar dónde has aparcado cuando el móvil se desconecta del Bluetooth de tu coche. En otros coches no hace nada.
+
+## Instalar
+
+Requiere Android 13 o posterior y un coche con Bluetooth.
+
+1. Descarga `aparcado.apk` desde [la última versión](https://github.com/kekojones-ffn/aparcado/releases/latest) y ábrelo.
+2. Da los permisos que pide la app. La ubicación tiene que quedar en «Permitir siempre».
+3. Elige la radio de tu coche.
+
+La app busca versiones nuevas una vez al día y avisa con una notificación.
+
+## Privacidad
+
+El historial se guarda solo en el móvil. La app usa internet únicamente para consultar y descargar versiones desde GitHub. Al abrir un sitio en el mapa, su ubicación pasa a la app de mapas.
+
+## Desarrollo
+
+Java sin librerías externas. Hacen falta JDK 17 y Android SDK 35 (`platforms;android-35` y `build-tools;35.0.0`), en `.herramientas/jdk` y `.herramientas/sdk` o en `JAVA_HOME` y `ANDROID_HOME`.
+
+- `./compilar.sh` genera `aparcado.apk`. La primera vez crea una clave en `firma/`, que no se sube al repositorio.
+- `./publicar.sh "Novedades"` sube el código y crea la release `v1.N`. Antes hay que aumentar `VERSION` en `compilar.sh` y confirmar los cambios en git.
