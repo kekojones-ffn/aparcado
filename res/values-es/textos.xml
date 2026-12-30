@@ -133,4 +133,10 @@
     <string name="hacer_foto">Hacer una foto</string>
     <string name="vuelve">Haz la foto y vuelve a Aparcado para elegirla</string>
     <string name="camara_cerrada">La cámara se ha cerrado enseguida. Haz la foto desde su icono y usa «Elegir una foto ya hecha»</string>
+    <string name="completar_con">Completar la acción usando</string>
+    <string name="una_vez">Una vez</string>
+    <string name="siempre_boton">Siempre</string>
+    <string name="fotos">Fotos</string>
+    <string name="camara_fija">Se abre siempre al hacer una foto</string>
+    <string name="camara_preguntar">Volver a preguntar</string>
 </resources>

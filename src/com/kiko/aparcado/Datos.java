@@ -39,6 +39,10 @@ class Datos {
     void zoom(int nivel) { prefs.edit().putInt("zoom", nivel).commit(); }
     void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
+    /** Cámara elegida con «Siempre», o null para preguntar. */
+    String camara() { return prefs.getString("camara_fija", null); }
+    void camara(String paquete) { prefs.edit().putString("camara_fija", paquete).remove("camara").commit(); }
+
     int versionNueva() { return Version.antigua(prefs.getInt("version", 0)); }
     String urlNueva() { return prefs.getString("url", null); }
     int versionVista() { return Version.antigua(prefs.getInt("vista", 0)); }

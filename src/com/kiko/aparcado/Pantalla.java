@@ -102,7 +102,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
 
     int dp(float n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
-    private RippleDrawable forma(int relleno, int borde, float radio) {
+    RippleDrawable forma(int relleno, int borde, float radio) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(relleno);
         g.setCornerRadius(dp(radio));
@@ -204,7 +204,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         b.setMinimumHeight(dp(50));
         b.setPadding(dp(10), dp(8), dp(12), dp(8));
         b.setBackground(principal ? forma(tema.acento, 0, 19) : forma(tema.cristal, tema.borde, 19));
-        b.addView(imagen(icono, color, 20, 0));
+        if (icono != 0) b.addView(imagen(icono, color, 20, 0));
         TextView v = new TextView(this);
         v.setText(t);
         v.setTextSize(14.5f);

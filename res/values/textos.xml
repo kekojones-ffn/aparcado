@@ -133,4 +133,10 @@
     <string name="hacer_foto">Take a photo</string>
     <string name="vuelve">Take the photo, then come back to Aparcado to choose it</string>
     <string name="camara_cerrada">The camera closed right away. Take the photo from its icon and use “Choose an existing photo”</string>
+    <string name="completar_con">Complete action using</string>
+    <string name="una_vez">Just once</string>
+    <string name="siempre_boton">Always</string>
+    <string name="fotos">Photos</string>
+    <string name="camara_fija">Always opens when you take a photo</string>
+    <string name="camara_preguntar">Ask again</string>
 </resources>

@@ -1,3 +1,7 @@
+# 1.10.3
+- Corregido: GCam se cerraba al elegirla en el menú de Android. Ahora el menú es de la propia app y abre cada cámara como desde su icono, una vez o siempre.
+- El mensaje de ayuda ya no tapa los botones del menú.
+
 # 1.10.2
 - La cámara se abre ahora igual que desde su icono, para evitar que algunas versiones de GCam se cierren.
 - Actualizaciones: si Android no llega a mostrar la confirmación, aparece al volver a la app. Si la instalación falla, se explica el motivo.

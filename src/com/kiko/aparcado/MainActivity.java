@@ -8,6 +8,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -17,9 +18,13 @@ import android.provider.Settings;
 import android.text.InputFilter;
 import android.text.InputType;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.TextView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import java.io.IOException;
@@ -214,22 +219,88 @@ public class MainActivity extends Pantalla {
     }
 
     private void abrirCamara() {
-        Foto.temporal(this).delete();
-        alVolver = !Camaras.soloLaDeFabrica(this);
-        fuera = false;
-        try {
-            if (alVolver) {
-                salida = SystemClock.elapsedRealtime();
-                startActivity(Camaras.abrir(this));
-                aviso(getString(R.string.vuelve));
-            } else {
+        if (Camaras.soloLaDeFabrica(this)) {
+            Foto.temporal(this).delete();
+            try {
                 startActivityForResult(Camaras.pedirFoto(), CAMARA);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                Log.e("Aparcado", "No se pudo abrir la cámara", e);
+                aviso(getString(R.string.sin_app));
             }
+            return;
+        }
+        List<String> camaras = Camaras.paquetes(this);
+        String fija = datos.camara();
+        if (camaras.isEmpty()) aviso(getString(R.string.sin_app));
+        else if (camaras.size() == 1) abrirCamara(camaras.get(0));
+        else if (fija != null && camaras.contains(fija)) abrirCamara(fija);
+        else elegirCamara(camaras);
+    }
+
+    private void abrirCamara(String paquete) {
+        alVolver = true;
+        fuera = false;
+        salida = SystemClock.elapsedRealtime();
+        try {
+            startActivity(Camaras.icono(this, paquete));
+            aviso(getString(R.string.vuelve));
         } catch (ActivityNotFoundException | SecurityException e) {
-            Log.e("Aparcado", "No se pudo abrir la cámara", e);
+            Log.e("Aparcado", "No se pudo abrir " + paquete, e);
             alVolver = false;
             aviso(getString(R.string.sin_app));
         }
+    }
+
+    /** Como el menú de Android, que no sirve aquí: ver {@link Camaras}. */
+    private void elegirCamara(List<String> camaras) {
+        LinearLayout p = new LinearLayout(this);
+        p.setOrientation(LinearLayout.VERTICAL);
+        p.setPadding(dp(20), dp(22), dp(20), dp(20));
+        p.setBackground(forma(tema.fondo | 0xFF000000, tema.borde, 28));
+        texto(p, getString(R.string.completar_con), 18, true, tema.texto).setGravity(Gravity.CENTER);
+        LinearLayout apps = new LinearLayout(this);
+        HorizontalScrollView hueco = new HorizontalScrollView(this);
+        hueco.setHorizontalScrollBarEnabled(false);
+        hueco.addView(apps);
+        p.addView(hueco, margen(LinearLayout.LayoutParams.MATCH_PARENT, 0, 16));
+        String[] elegida = {camaras.get(0)};
+        for (String paquete : camaras) {
+            LinearLayout app = new LinearLayout(this);
+            app.setOrientation(LinearLayout.VERTICAL);
+            app.setGravity(Gravity.CENTER_HORIZONTAL);
+            app.setPadding(dp(6), dp(10), dp(6), dp(10));
+            ImageView icono = new ImageView(this);
+            try {
+                icono.setImageDrawable(getPackageManager().getApplicationIcon(paquete));
+            } catch (PackageManager.NameNotFoundException e) {
+                icono.setImageResource(R.drawable.ic_foto);
+            }
+            app.addView(icono, new LinearLayout.LayoutParams(dp(52), dp(52)));
+            TextView nombre = texto(app, Camaras.nombre(this, paquete), 13, false, tema.texto);
+            nombre.setGravity(Gravity.CENTER);
+            nombre.setMaxLines(2);
+            nombre.setPadding(0, dp(8), 0, 0);
+            app.setOnClickListener(v -> {
+                elegida[0] = paquete;
+                for (int i = 0; i < apps.getChildCount(); i++) marcar(apps.getChildAt(i), apps.getChildAt(i) == v);
+            });
+            marcar(app, paquete.equals(elegida[0]));
+            apps.addView(app, new LinearLayout.LayoutParams(dp(92), LinearLayout.LayoutParams.MATCH_PARENT));
+        }
+        LinearLayout f = fila(p, 18);
+        Dialog d = flotar(p);
+        d.getWindow().setGravity(Gravity.BOTTOM);
+        boton(f, 0, getString(R.string.una_vez), false, () -> { d.dismiss(); abrirCamara(elegida[0]); });
+        boton(f, 0, getString(R.string.siempre_boton), true, () -> {
+            d.dismiss();
+            datos.camara(elegida[0]);
+            abrirCamara(elegida[0]);
+        });
+    }
+
+    private void marcar(View app, boolean elegida) {
+        app.setBackground(forma(elegida ? tema.cristal : 0, elegida ? tema.acento : 0, 18));
+        app.setSelected(elegida);
     }
 
     private void elegirFoto() {
