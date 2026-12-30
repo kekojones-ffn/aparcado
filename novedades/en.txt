@@ -1,7 +1,8 @@
-# 1.11.2
+# 1.12
+- Built-in camera: tap Photo, take it and choose "Use photo". No more switching to another app and back. It has a flashlight for dark garages and a button to choose an existing photo.
+- The app no longer asks for permission to see your photos, only to use the camera. Photos you take with it do not go through the gallery.
 - The update prompt no longer reappears while the update is installing.
 - The widget no longer shows a sample time for a moment after an update.
-- When you come back from the camera, the app waits longer for the photo (up to 40 seconds), because some cameras take a while to process it.
 
 # 1.11.1
 - Fixed: some phones canceled the update and it had to be repeated. The standard Android installer now opens instead, and you can also download it with your browser.

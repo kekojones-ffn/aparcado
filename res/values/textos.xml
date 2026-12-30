@@ -130,21 +130,10 @@
     <string name="privacidad_ancla">#privacy</string>
     <string name="elegir_hecha">Choose an existing photo</string>
     <string name="hacer_foto">Take a photo</string>
-    <string name="vuelve">Take the photo, then come back to Aparcado to choose it</string>
-    <string name="camara_cerrada">The camera closed right away. Take the photo from its icon and use “Choose an existing photo”</string>
-    <string name="completar_con">Complete action using</string>
-    <string name="una_vez">Just once</string>
-    <string name="siempre_boton">Always</string>
-    <string name="fotos">Photos</string>
-    <string name="camara_fija">Always opens when you take a photo</string>
-    <string name="camara_preguntar">Ask again</string>
-    <string name="foto_sola">Add the photo automatically</string>
-    <string name="foto_sola_por_que">To add the photo as soon as you take it, Aparcado needs permission to see your photos. Choose “Allow all”.\n\nIt only looks for the one you just took, and it does not leave your phone. Without it, you choose the photo in your gallery.</string>
-    <string name="foto_sola_ajustes">Permission missing: Photos and videos → Allow all</string>
-    <string name="dar_permiso">Open permissions</string>
-    <string name="continuar">Continue</string>
-    <string name="ahora_no">Not now</string>
-    <string name="buscando_foto">Looking for the photo…</string>
-    <string name="vuelve_sola">Take the photo and come back: it is added automatically</string>
     <string name="con_navegador">Download with browser</string>
+    <string name="repetir">Retake</string>
+    <string name="usar_foto">Use photo</string>
+    <string name="linterna">Flashlight</string>
+    <string name="sin_permiso_camara">No camera permission: choose an existing photo</string>
+    <string name="fallo_camara">Could not use the camera. Choose an existing photo</string>
 </resources>

@@ -1,9 +1,7 @@
 package com.kiko.aparcado;
 
 import android.appwidget.AppWidgetManager;
-import android.Manifest;
 import android.content.Intent;
-import android.provider.Settings;
 import android.net.Uri;
 import android.widget.LinearLayout;
 
@@ -44,20 +42,6 @@ public class AjustesActivity extends Pantalla {
                     getString(R.string.widget_modo, mapa ? getString(R.string.mapa) : getString(R.string.datos)));
             w.setOnClickListener(x -> startActivity(new Intent(this, WidgetActivity.class)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
-        }
-
-        boolean sinFotos = datos.fotosPedido() && !tiene(Manifest.permission.READ_MEDIA_IMAGES);
-        if (datos.camara() != null || sinFotos) seccion(getString(R.string.fotos));
-        if (sinFotos) {
-            LinearLayout au = panel();
-            cabecera(au, R.drawable.ic_foto, tema.icono1, getString(R.string.foto_sola), getString(R.string.foto_sola_ajustes));
-            boton(au, R.drawable.ic_foto, getString(R.string.dar_permiso), false, () -> abrir(new Intent(
-                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
-        }
-        if (datos.camara() != null) {
-            LinearLayout fo = panel();
-            cabecera(fo, R.drawable.ic_foto, tema.icono2, Camaras.nombre(this, datos.camara()), getString(R.string.camara_fija));
-            boton(fo, R.drawable.ic_foto, getString(R.string.camara_preguntar), false, () -> datos.camara(null));
         }
 
         seccion(getString(R.string.privacidad));

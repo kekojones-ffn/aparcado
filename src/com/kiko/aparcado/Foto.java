@@ -21,11 +21,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Fotos de los sitios, cifradas y privadas de la app. Como proveedor solo ofrece dos archivos, con
- * permiso puntual: el temporal donde la cámara deja la foto y la actualización descargada, para el instalador.
+ * Fotos de los sitios, cifradas y privadas de la app. Como proveedor solo ofrece la
+ * actualización descargada, con permiso puntual para el instalador.
  */
 public class Foto extends ContentProvider {
-    static final Uri DESTINO = Uri.parse("content://com.kiko.aparcado.foto/foto.jpg");
     static final Uri APK = Uri.parse("content://com.kiko.aparcado.foto/aparcado.apk");
     private static final int LADO = 1280, CALIDAD = 80;
     private static final long MAX_BYTES = 50_000_000; // entre todas
@@ -106,11 +105,10 @@ public class Foto extends ContentProvider {
 
     @Override public boolean onCreate() { return true; }
     @Override public ParcelFileDescriptor openFile(Uri u, String modo) throws FileNotFoundException {
-        if (APK.equals(u)) return ParcelFileDescriptor.open(apk(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
-        if (!DESTINO.equals(u)) throw new FileNotFoundException();
-        return ParcelFileDescriptor.open(temporal(getContext()), ParcelFileDescriptor.parseMode(modo));
+        if (!APK.equals(u)) throw new FileNotFoundException();
+        return ParcelFileDescriptor.open(apk(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
     }
-    @Override public String getType(Uri u) { return APK.equals(u) ? "application/vnd.android.package-archive" : "image/jpeg"; }
+    @Override public String getType(Uri u) { return "application/vnd.android.package-archive"; }
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
     @Override public Uri insert(Uri u, ContentValues v) { return null; }
     @Override public int delete(Uri u, String s, String[] a) { return 0; }

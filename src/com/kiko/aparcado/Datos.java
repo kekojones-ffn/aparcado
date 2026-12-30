@@ -39,14 +39,6 @@ class Datos {
     void zoom(int nivel) { prefs.edit().putInt("zoom", nivel).commit(); }
     void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
-    /** El permiso para ver las fotos se pide una sola vez; luego se cambia desde Ajustes. */
-    boolean fotosPedido() { return prefs.getBoolean("fotos_pedido", false); }
-    void fotosYaPedido() { prefs.edit().putBoolean("fotos_pedido", true).commit(); }
-
-    /** Cámara elegida con «Siempre», o null para preguntar. */
-    String camara() { return prefs.getString("camara_fija", null); }
-    void camara(String paquete) { prefs.edit().putString("camara_fija", paquete).remove("camara").commit(); }
-
     int versionNueva() { return Version.antigua(prefs.getInt("version", 0)); }
     String urlNueva() { return prefs.getString("url", null); }
     int versionVista() { return Version.antigua(prefs.getInt("vista", 0)); }

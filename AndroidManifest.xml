@@ -14,16 +14,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Opcional: para añadir sola la foto recién hecha. Con acceso parcial (el segundo) se elige a mano. -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+    <!-- Solo para la cámara de la app; se pide al usarla. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
-
-    <!-- Para encontrar cámaras que no venían con el móvil. -->
-    <queries>
-        <intent><action android:name="android.media.action.STILL_IMAGE_CAMERA"/></intent>
-        <intent><action android:name="android.media.action.IMAGE_CAPTURE"/></intent>
-    </queries>
 
     <application android:label="Aparcado" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Tema" android:allowBackup="false" android:localeConfig="@xml/idiomas">
@@ -42,6 +36,7 @@
             </intent-filter>
         </receiver>
         <activity android:name=".AjustesActivity" android:exported="false"/>
+        <activity android:name=".CamaraActivity" android:exported="false" android:screenOrientation="portrait"/>
         <receiver android:name=".InstalacionReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
@@ -61,7 +56,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
-        <!-- Para que la cámara entregue la foto y el instalador lea la actualización, con permiso puntual. -->
+        <!-- Para que el instalador lea la actualización descargada, con permiso puntual. -->
         <provider android:name=".Foto" android:authorities="com.kiko.aparcado.foto"
             android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".MapaJob" android:exported="true"
