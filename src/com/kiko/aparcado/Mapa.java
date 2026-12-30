@@ -167,7 +167,7 @@ class Mapa {
         h.setConnectTimeout(15_000);
         h.setReadTimeout(20_000);
         // OpenStreetMap exige que cada app se identifique.
-        h.setRequestProperty("User-Agent", "Aparcado/1." + Actualizador.instalada(c) + " (Android)");
+        h.setRequestProperty("User-Agent", "Aparcado/" + Version.texto(Actualizador.instalada(c)) + " (Android)");
         try (InputStream in = h.getInputStream()) {
             // Al bloquear responde 200 con un cartel en vez del mapa.
             if (h.getHeaderField("x-blocked") != null) throw new IOException("OpenStreetMap ha bloqueado la petición");

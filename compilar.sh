@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Compila y firma aparcado.apk. Necesita JDK 17 y Android SDK 35 en .herramientas/ (o JAVA_HOME y ANDROID_HOME).
-# Para publicar una actualización: subir VERSION. La clave de firma/ debe ser siempre la misma.
+# Para publicar una actualización: subir VERSION (1.N con novedades, 1.N.C si solo corrige). La clave de firma/ debe ser siempre la misma.
 set -euo pipefail
-VERSION=10
+VERSION=1.10
+IFS=. read -r _ N C <<< "$VERSION"; CODIGO=$((N * 100 + ${C:-0})) # igual que en Version.java
 cd "$(dirname "$0")"
 export JAVA_HOME="${JAVA_HOME:-$PWD/.herramientas/jdk}"; SDK="${ANDROID_HOME:-$PWD/.herramientas/sdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
@@ -16,7 +17,7 @@ fi
 rm -rf build; mkdir -p build/gen build/clases
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link build/res.zip -A novedades -I "$JAR" --manifest AndroidManifest.xml --java build/gen \
-  --min-sdk-version 33 --target-sdk-version 35 --version-code $VERSION --version-name 1.$VERSION -o build/base.apk
+  --min-sdk-version 33 --target-sdk-version 35 --version-code $CODIGO --version-name $VERSION -o build/base.apk
 javac --release 17 -Xlint:all -cp "$JAR" -d build/clases $(find src build/gen -name '*.java')
 "$BT/d8" --release --min-api 33 --lib "$JAR" --output build $(find build/clases -name '*.class')
 (cd build && python3 -I -c 'import zipfile; zipfile.ZipFile("base.apk","a",zipfile.ZIP_DEFLATED).write("classes.dex")')

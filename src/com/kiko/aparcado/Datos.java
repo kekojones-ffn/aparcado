@@ -43,11 +43,11 @@ class Datos {
     String camara() { return prefs.getString("camara", null); }
     void camara(String clave) { prefs.edit().putString("camara", clave).commit(); }
 
-    int versionNueva() { return prefs.getInt("version", 0); }
+    int versionNueva() { return Version.antigua(prefs.getInt("version", 0)); }
     String urlNueva() { return prefs.getString("url", null); }
-    int versionVista() { return prefs.getInt("vista", 0); }
+    int versionVista() { return Version.antigua(prefs.getInt("vista", 0)); }
     void versionVista(int version) { prefs.edit().putInt("vista", version).commit(); }
-    int versionAvisada() { return prefs.getInt("avisada", 0); }
+    int versionAvisada() { return Version.antigua(prefs.getInt("avisada", 0)); }
     long ultimaRevision() { return prefs.getLong("revision", 0); }
     void avisada(int version) { prefs.edit().putInt("avisada", version).commit(); }
     void revisado(int version, String url) {

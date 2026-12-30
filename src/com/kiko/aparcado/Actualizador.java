@@ -23,7 +23,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Busca versiones en las releases de GitHub (etiquetas v1.N, donde N es el versionCode).
+ * Busca versiones en las releases de GitHub (etiquetas v1.N o v1.N.C; ver {@link Version}).
  * No envía ningún dato. Android rechaza cualquier APK que no lleve la misma firma.
  */
 class Actualizador {
@@ -82,8 +82,8 @@ class Actualizador {
             return;
         }
         String etiqueta = o.getString("tag_name");
-        if (!etiqueta.matches("v1\\.\\d{1,6}")) throw new JSONException("Etiqueta inesperada: " + etiqueta);
-        int version = Integer.parseInt(etiqueta.substring(3));
+        int version = Version.leer(etiqueta.substring(1));
+        if (version == 0) throw new JSONException("Etiqueta inesperada: " + etiqueta);
         String url = null;
         JSONArray a = o.getJSONArray("assets");
         for (int i = 0; i < a.length(); i++)

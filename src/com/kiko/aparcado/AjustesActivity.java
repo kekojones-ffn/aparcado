@@ -63,8 +63,8 @@ public class AjustesActivity extends Pantalla {
         seccion(getString(R.string.version_seccion));
         LinearLayout v = panel();
         boolean nueva = Actualizador.hayNueva(this);
-        cabecera(v, R.drawable.ic_descarga, tema.icono3, "Aparcado 1." + Actualizador.instalada(this),
-                nueva ? getString(R.string.disponible, datos.versionNueva()) : null);
+        cabecera(v, R.drawable.ic_descarga, tema.icono3, "Aparcado " + Version.texto(Actualizador.instalada(this)),
+                nueva ? getString(R.string.disponible, Version.texto(datos.versionNueva())) : null);
         if (nueva) boton(v, R.drawable.ic_descarga, getString(R.string.descargar), true, () -> Actualizador.instalar(this, null));
         else boton(v, R.drawable.ic_descarga, getString(R.string.buscar_ahora), false, () -> Actualizador.revisar(this, this::aviso));
     }

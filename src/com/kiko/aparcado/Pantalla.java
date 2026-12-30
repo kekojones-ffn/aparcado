@@ -258,14 +258,14 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(dp(20), dp(20), dp(20), dp(18));
         p.setBackground(forma(tema.fondo & 0x00FFFFFF | 0xF0000000, tema.borde, 28));
-        cabecera(p, R.drawable.ic_campana, tema.icono1, getString(R.string.novedades), "Aparcado 1." + l.get(0).version);
+        cabecera(p, R.drawable.ic_campana, tema.icono1, getString(R.string.novedades), "Aparcado " + Version.texto(l.get(0).version));
         LinearLayout lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
         ScrollView s = new ScrollView(this);
         s.addView(lista);
         p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
         for (Novedades n : l) {
-            if (l.size() > 1) texto(lista, getString(R.string.version_n, n.version), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
+            if (l.size() > 1) texto(lista, getString(R.string.version_n, Version.texto(n.version)), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
             for (String cambio : n.cambios) {
                 LinearLayout f = fila(lista, 10);
                 f.setGravity(Gravity.TOP);
@@ -312,11 +312,11 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         col.setPadding(0, 0, dp(12), 0);
         p.addView(col, margen(0, 1, 0));
         texto(col, getString(R.string.hay_actualizacion), 17, true, tema.texto);
-        texto(col, getString(R.string.version_n, version), 15, false, tema.texto);
+        texto(col, getString(R.string.version_n, Version.texto(version)), 15, false, tema.texto);
         TextView estado = texto(col, getString(R.string.pulsa_descargar), 13, false, tema.texto2);
         ImageView b = imagen(R.drawable.ic_descarga, tema.sobreAcento, 56, 15);
         b.setBackground(forma(tema.acento, 0, 19));
-        b.setContentDescription(getString(R.string.descargar_version, version));
+        b.setContentDescription(getString(R.string.descargar_version, Version.texto(version)));
         p.addView(b);
 
         Dialog d = flotar(p);

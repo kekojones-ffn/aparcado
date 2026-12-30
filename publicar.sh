@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sube el código y publica la release v1.N con el APK. Uso: ./publicar.sh
+# Sube el código y publica la release v1.N o v1.N.C con el APK. Uso: ./publicar.sh
 # Las novedades salen del apartado de esa versión en novedades/en.txt y novedades/es.txt.
 # El token sale de .env (GITHUB_TOKEN=...) y nunca se imprime ni aparece en los argumentos de un proceso.
 set -euo pipefail
@@ -12,7 +12,7 @@ fi
 [ -n "${GITHUB_TOKEN:-}" ] || { echo "Falta el token: pégalo en .env detrás de GITHUB_TOKEN="; exit 1; }
 export GITHUB_TOKEN
 REPO=kekojones-ffn/aparcado
-TAG="v1.$(sed -n 's/^VERSION=//p' compilar.sh)"
+TAG="v$(sed -n 's/^VERSION=//p' compilar.sh)"
 novedades() { awk -v t="# ${TAG#v}" '/^# /{d=($0==t);next} d&&NF' "novedades/$1.txt"; }
 EN=$(novedades en); ES=$(novedades es)
 [ -n "$EN" ] && [ -n "$ES" ] || { echo "Faltan las novedades de $TAG en inglés o en español"; exit 1; }

@@ -92,14 +92,14 @@ class Avisos {
 
     static void versionNueva(Context c, int version) {
         Intent i = new Intent(c, MainActivity.class).setAction(MainActivity.ACTUALIZAR);
-        gestor(c).notify(VERSION, base(c, "version", c.getString(R.string.aviso_version, version), c.getString(R.string.pulsa_descargar))
+        gestor(c).notify(VERSION, base(c, "version", c.getString(R.string.aviso_version, Version.texto(version)), c.getString(R.string.pulsa_descargar))
                 .setContentIntent(PendingIntent.getActivity(c, 3, i, FIJO)).setAutoCancel(true).build());
     }
 
     /** La app se cierra al actualizarse; esto confirma que ha ido bien y permite volver a abrirla. */
     static void actualizada(Context c) {
         gestor(c).notify(VERSION, base(c, "version", c.getString(R.string.actualizado),
-                c.getString(R.string.ya_tienes, Actualizador.instalada(c))).setAutoCancel(true).build());
+                c.getString(R.string.ya_tienes, Version.texto(Actualizador.instalada(c)))).setAutoCancel(true).build());
     }
 
     static void quitarVersion(Context c) { gestor(c).cancel(VERSION); }
