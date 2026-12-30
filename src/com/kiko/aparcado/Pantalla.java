@@ -271,6 +271,12 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         for (Novedades n : l) {
             if (l.size() > 1) texto(lista, getString(R.string.version_n, Version.texto(n.version)), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
             for (String cambio : n.cambios) {
+                if (cambio.startsWith("## ")) {
+                    TextView t = texto(lista, cambio.substring(3), 14, true, tema.texto2);
+                    t.setPadding(0, dp(14), 0, 0);
+                    t.setAccessibilityHeading(true);
+                    continue;
+                }
                 LinearLayout f = fila(lista, 10);
                 f.setGravity(Gravity.TOP);
                 f.addView(imagen(R.drawable.ic_ok, tema.texto2, 20, 1));

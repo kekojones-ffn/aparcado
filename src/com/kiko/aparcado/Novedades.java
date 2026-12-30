@@ -10,10 +10,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lee novedades/es.txt o en.txt: apartados «# 1.N» o «# 1.N.C», del más nuevo al más antiguo, con líneas «- cambio». */
+/**
+ * Lee novedades/es.txt o en.txt: apartados «# 1.N» o «# 1.N.C», del más nuevo al más antiguo, con
+ * secciones «## Novedad» y líneas «- cambio».
+ */
 class Novedades {
     final int version;
-    final List<String> cambios = new ArrayList<>();
+    final List<String> cambios = new ArrayList<>(); // las secciones conservan el «## »
 
     private Novedades(int version) { this.version = version; }
 
@@ -39,6 +42,8 @@ class Novedades {
                     if (n.version > vista && n.version <= actual) r.add(n);
                 } else if (l.startsWith("- ") && n != null) {
                     n.cambios.add(l.substring(2));
+                } else if (l.startsWith("## ") && n != null) {
+                    n.cambios.add(l);
                 }
             }
         } catch (IOException e) {

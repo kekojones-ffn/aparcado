@@ -1,8 +1,14 @@
-# 1.12.2
-- Built-in camera: tap Photo, take it and choose "Use photo". No more switching to another app and back. It has auto flash, a steady light for dark garages and a button to choose an existing photo.
-- The app no longer asks for permission to see your photos, only to use the camera. Photos you take with it do not go through the gallery.
-- The update prompt no longer reappears while the update is installing.
-- The widget no longer shows a sample time for a moment after an update.
+# 1.12.3
+## New
+- Built-in camera: tap Photo, take it and choose "Use photo".
+- Auto flash: it measures the light and tells you before it fires. There is also a steady light for dark garages.
+- A button in the camera to choose a photo from your gallery.
+## Fixed
+- The update prompt reappeared during installation.
+- The widget showed a sample time for a moment after an update.
+## Removed
+- Permission to see your photos.
+- Menu to choose another camera app.
 
 # 1.11.1
 - Fixed: some phones canceled the update and it had to be repeated. The standard Android installer now opens instead, and you can also download it with your browser.

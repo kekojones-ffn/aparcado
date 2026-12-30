@@ -110,4 +110,4 @@ Each service handles that data under its own privacy policy.
 Java sin librerías externas. Hacen falta JDK 17 y Android SDK 35 (`platforms;android-35` y `build-tools;35.0.0`), en `.herramientas/jdk` y `.herramientas/sdk` o en `JAVA_HOME` y `ANDROID_HOME`.
 
 - `./compilar.sh` genera `aparcado.apk`. La primera vez crea una clave en `firma/`, que no se sube al repositorio.
-- `./publicar.sh` sube el código y crea la release: `v1.N` si trae novedades y `v1.N.C` si solo corrige errores. Lee el token de GitHub de `.env` (`GITHUB_TOKEN=...`), que tampoco se sube. Antes hay que aumentar `VERSION` en `compilar.sh`, añadir los cambios a `novedades/es.txt` y `novedades/en.txt` y confirmar los cambios en git.
+- `./publicar.sh` sube el código y crea la release: `v1.N` si trae novedades y `v1.N.C` si solo corrige errores. Lee el token de GitHub de `.env` (`GITHUB_TOKEN=...`), que tampoco se sube. Antes hay que aumentar `VERSION` en `compilar.sh`, añadir los cambios a `novedades/es.txt` y `novedades/en.txt` (secciones Novedad, Corregido y Eliminado, contando solo lo que hace la versión) y confirmar los cambios en git.

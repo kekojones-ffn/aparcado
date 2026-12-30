@@ -1,8 +1,14 @@
-# 1.12.2
-- Cámara propia: pulsa Foto, haz la foto y elige «Usar foto». Ya no hay que salir a otra app ni volver atrás. Tiene flash automático, luz fija para garajes oscuros y un botón para elegir una foto ya hecha.
-- La app ya no pide permiso para ver tus fotos, solo el de cámara. Las fotos que haces con ella no pasan por la galería.
-- El aviso de actualización ya no vuelve a salir mientras se está instalando.
-- El widget ya no muestra un momento una hora de ejemplo después de actualizar.
+# 1.12.3
+## Novedad
+- Cámara propia: pulsa Foto, haz la foto y elige «Usar foto».
+- Flash automático: mide la luz y avisa antes de disparar. También tiene luz fija para garajes oscuros.
+- Botón en la cámara para elegir una foto de la galería.
+## Corregido
+- El aviso de actualización se repetía durante la instalación.
+- El widget mostraba un momento una hora de ejemplo después de actualizar.
+## Eliminado
+- Permiso para ver tus fotos.
+- Menú para elegir otra app de cámara.
 
 # 1.11.1
 - Corregido: algunos móviles cancelaban la actualización y había que repetirla. Ahora se abre el instalador normal de Android, y también puedes descargarla con el navegador.
