@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 set +x
 if [ -z "${GITHUB_TOKEN:-}" ] && [ -f .env ]; then
-  chmod 400 .env # solo lectura y solo para tu usuario
+  chmod 600 .env # solo tu usuario puede leerlo y editarlo
   GITHUB_TOKEN=$(sed -n 's/^GITHUB_TOKEN=//p' .env | tail -1 | tr -d "\"' \r")
 fi
 [ -n "${GITHUB_TOKEN:-}" ] || { echo "Falta el token: pégalo en .env detrás de GITHUB_TOKEN="; exit 1; }
