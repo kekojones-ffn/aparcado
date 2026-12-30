@@ -1,6 +1,7 @@
 # 1.9
 - Your history, notes, photos and maps are now stored encrypted. What you already had is converted automatically. If you change phones, the history cannot be recovered on the new one.
 - Photos take up less space, and together they never exceed 50 MB. At the limit the oldest ones are deleted, but not the spot or its note.
+- Settings now has a Privacy section that sums up what is stored and what leaves your phone.
 
 # 1.8
 - The map widget now has + and − buttons to zoom in or out, and it remembers the level you choose.

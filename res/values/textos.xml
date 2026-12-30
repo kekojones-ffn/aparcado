@@ -124,4 +124,9 @@
     <string name="fallo_foto">Could not save the photo</string>
     <string name="compartir">Share</string>
     <string name="compartir_texto">My car is parked here: %1$s</string>
+    <string name="privacidad">Privacy</string>
+    <string name="privacidad_titulo">Your data stays on your phone</string>
+    <string name="privacidad_resumen">Your spots, notes and photos are stored encrypted. The app’s creator cannot see where you park.\n\nThey only leave your phone if you share a spot or open it in a map. With the map widget, OpenStreetMap sees the approximate area.</string>
+    <string name="privacidad_mas">Read more</string>
+    <string name="privacidad_ancla">#privacy</string>
 </resources>

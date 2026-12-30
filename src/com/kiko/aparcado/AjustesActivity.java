@@ -2,6 +2,7 @@ package com.kiko.aparcado;
 
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
+import android.net.Uri;
 import android.widget.LinearLayout;
 
 public class AjustesActivity extends Pantalla {
@@ -42,6 +43,13 @@ public class AjustesActivity extends Pantalla {
             w.setOnClickListener(x -> startActivity(new Intent(this, WidgetActivity.class)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         }
+
+        seccion(getString(R.string.privacidad));
+        LinearLayout pr = panel();
+        cabecera(pr, R.drawable.ic_escudo, tema.icono1, getString(R.string.privacidad_titulo), null);
+        texto(pr, getString(R.string.privacidad_resumen), 14.5f, false, tema.texto2).setPadding(0, dp(12), 0, 0);
+        boton(pr, R.drawable.ic_escudo, getString(R.string.privacidad_mas), false, () -> abrir(new Intent(
+                Intent.ACTION_VIEW, Uri.parse("https://github.com/" + Actualizador.REPO + getString(R.string.privacidad_ancla)))));
 
         seccion(getString(R.string.version_seccion));
         LinearLayout v = panel();

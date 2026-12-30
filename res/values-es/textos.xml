@@ -124,4 +124,9 @@
     <string name="fallo_foto">No se ha podido guardar la foto</string>
     <string name="compartir">Compartir</string>
     <string name="compartir_texto">Mi coche está aquí: %1$s</string>
+    <string name="privacidad">Privacidad</string>
+    <string name="privacidad_titulo">Tus datos se quedan en tu móvil</string>
+    <string name="privacidad_resumen">Los sitios, las notas y las fotos se guardan cifrados. Quien creó la app no puede ver dónde aparcas.\n\nSolo salen del móvil si compartes un sitio o lo abres en el mapa. Con el widget de mapa, OpenStreetMap ve la zona aproximada.</string>
+    <string name="privacidad_mas">Leer más</string>
+    <string name="privacidad_ancla">#privacidad</string>
 </resources>
