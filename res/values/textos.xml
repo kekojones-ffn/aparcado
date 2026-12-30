@@ -127,7 +127,7 @@
     <string name="privacidad_titulo">Your data stays on your phone</string>
     <string name="privacidad_resumen">Your spots, notes and photos are stored encrypted. The app’s creator cannot see where you park.\n\nThey only leave your phone if you share a spot or open it in a map. With the map widget, OpenStreetMap sees the approximate area.</string>
     <string name="privacidad_mas">Read more</string>
-    <string name="privacidad_ancla">#privacy</string>
+    <string name="privacidad_ancla">/blob/main/docs/PRIVACY.md</string>
     <string name="elegir_hecha">Choose an existing photo</string>
     <string name="hacer_foto">Take a photo</string>
     <string name="con_navegador">Download with browser</string>

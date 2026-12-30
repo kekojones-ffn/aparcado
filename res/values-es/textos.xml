@@ -127,7 +127,7 @@
     <string name="privacidad_titulo">Tus datos se quedan en tu móvil</string>
     <string name="privacidad_resumen">Los sitios, las notas y las fotos se guardan cifrados. Quien creó la app no puede ver dónde aparcas.\n\nSolo salen del móvil si compartes un sitio o lo abres en el mapa. Con el widget de mapa, OpenStreetMap ve la zona aproximada.</string>
     <string name="privacidad_mas">Leer más</string>
-    <string name="privacidad_ancla">#privacidad</string>
+    <string name="privacidad_ancla">/blob/main/docs/PRIVACIDAD.md</string>
     <string name="elegir_hecha">Elegir una foto ya hecha</string>
     <string name="hacer_foto">Hacer una foto</string>
     <string name="con_navegador">Descargar con el navegador</string>

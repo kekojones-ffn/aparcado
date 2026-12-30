@@ -1,113 +1,157 @@
-# Aparcado
+<div align="center">
 
-**English:** Android app that asks whether to save where you parked when your phone disconnects from your car's Bluetooth. It does nothing in other cars. It requires Android 13 or later. Download `aparcado.apk` from [the latest release](https://github.com/kekojones-ffn/aparcado/releases/latest), grant the permissions (location must be “Allow all the time”) and choose your car stereo. Your history stays on your phone. The app only goes online to check for updates on GitHub and, if you use the map widget, to get map images from OpenStreetMap. The app is in English and Spanish.
+<img src="docs/img/portada-en.webp" width="860" alt="Aparcado: park and forget it. Your phone remembers where the car is">
 
-**Español:**
+<br><br>
 
-App Android que pregunta si quieres guardar dónde has aparcado cuando el móvil se desconecta del Bluetooth de tu coche. En otros coches no hace nada.
+**When you leave your car, your phone asks whether to save the spot.**<br>One tap, and later it takes you back.
 
-## Ligera
+<a href="https://github.com/kekojones-ffn/aparcado/releases/latest/download/aparcado.apk"><img src="https://img.shields.io/badge/Download_APK-0.1_MB-7650F5?style=for-the-badge&logo=android&logoColor=white" height="42" alt="Download the APK"></a>
 
-- **La descarga pesa unos 0,1 MB**, menos que una foto normal. No usa librerías externas.
-- **El historial apenas ocupa:** 200 aparcamientos con sus notas no llegan a 0,1 MB.
-- **Los mapas del widget** ocupan unos 10 MB como mucho, y solo si usas ese modo.
-- **Las fotos son opcionales** y se reducen al guardarlas: unos 0,2 MB de media cada una. Entre todas no pasan de 50 MB: al llegar a ese límite se borran las más antiguas, pero se conservan el sitio y su nota.
+<a href="https://github.com/kekojones-ffn/aparcado/releases/latest"><img src="https://img.shields.io/github/v/release/kekojones-ffn/aparcado?style=flat&color=0B8799&label=version" alt="Latest version"></a>
+<img src="https://img.shields.io/badge/Android-13%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 13+">
+<img src="https://img.shields.io/badge/ads-none-C43B8E?style=flat" alt="No ads">
 
-**Lightweight:** the download is about 0.1 MB, with no external libraries. A history of 200 spots with notes takes less than 0.1 MB, and widget maps about 10 MB at most, only if you use them. Photos are optional and are shrunk when saved, to about 0.2 MB each on average. Together they never exceed 50 MB: at that limit the oldest ones are deleted, but the spot and its note are kept.
+<sub><b>English</b> · <a href="README.es.md">Español</a></sub>
 
-## Instalar
+<br>
 
-Requiere Android 13 o posterior y un coche con Bluetooth.
+<img src="docs/img/1-en.webp" width="196" alt="It asks by itself">
+<img src="docs/img/2-en.webp" width="196" alt="Level, space and photo">
+<img src="docs/img/3-en.webp" width="196" alt="On your home screen">
+<img src="docs/img/4-en.webp" width="196" alt="Sees in the dark">
 
-1. Descarga `aparcado.apk` desde [la última versión](https://github.com/kekojones-ffn/aparcado/releases/latest) y ábrelo.
-2. Da los permisos que pide la app. La ubicación tiene que quedar en «Permitir siempre».
-3. Elige la radio de tu coche.
+</div>
 
-La app busca versiones nuevas una vez al día y avisa con una notificación.
+## How it works
 
-## Widget
+1. **You park and walk away.** Your phone disconnects from the car's Bluetooth.
+2. **Aparcado asks.** It finds the location, waits a couple of minutes in case it was a brief disconnection, and sends you a notification.
+3. **You tap “Save”.** When you return, “Directions” takes you to the car.
 
-Hay un widget para la pantalla de inicio con dos modos: los datos del último aparcamiento o un mapa. Se elige al colocarlo y se cambia en Ajustes. Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+It only reacts to the stereo you choose. **In someone else's car it does nothing.**
 
-## Privacidad
+<sub>*Aparcado* is Spanish for “parked”.</sub>
 
-[English version below](#privacy)
+## What you can do
 
-Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-**¿Puede el creador ver dónde aparco?** No. La app no le envía nada: ni ubicaciones, ni notas, ni fotos, ni quién la usa. Tampoco puede consultarlas a distancia, aunque te haya pasado la app o te conozca. Lo único que ve es cuántas veces se ha descargado cada versión en GitHub, sin saber quién. Solo conocerá una ubicación si tú se la compartes. El código es público, así que cualquiera puede comprobarlo.
+### 📍 Find the car
 
-**¿Y otras personas?** Quien tenga tu móvil desbloqueado puede abrir la app y ver el historial. El widget y las notificaciones también muestran datos del último sitio.
+- Open the route in your maps app
+- Share the spot through WhatsApp, Telegram or any app you like
+- Save a spot by hand with “Save now”
+- Look back at your last 200 parking spots
 
-**Cuándo se obtiene la ubicación.** Solo cuando el móvil se desconecta de la radio que has elegido, o cuando pulsas «Guardar ahora» o «Probar la pregunta». La app la busca durante 45 segundos como máximo y no registra tus trayectos. Si no hay señal, usa la última posición conocida por el móvil, de hasta 15 minutos antes.
+</td>
+<td width="50%" valign="top">
 
-**Cómo se procesa.** La app elige en el propio móvil la posición más precisa. La posición la calcula Android con GPS, wifi y redes móviles. Según los ajustes de ubicación del móvil, Google o el fabricante pueden intervenir en ese cálculo, y eso no depende de Aparcado.
+### 🅿️ Remember the space
 
-**Qué se guarda.** De cada sitio: coordenadas, fecha y hora, precisión, si está confirmado y, si las añades, una nota y una foto. También el nombre y la dirección Bluetooth de tu radio y tus ajustes.
+- Write a note, such as “level −2, space 45”, right in the notification
+- Take a photo with the built-in camera
+- Auto flash and a steady light for dark garages
 
-**Dónde se guarda.** En el almacenamiento privado de la app, al que las demás apps no tienen acceso. Además, el historial, las notas, las fotos y los mapas se guardan cifrados (AES-256) con una clave protegida por Android Keystore, que no puede salir de tu móvil. Si alguien copia los archivos, no podrá leerlos sin ella. No van cifrados tus ajustes ni el nombre y la dirección Bluetooth de tu radio, y el nombre interno de las fotos y los mapas incluye la fecha del sitio. Nada se incluye en la copia de seguridad de Google. La copia de la foto que guarda Aparcado no aparece en la galería y no lleva metadatos. Las que haces con la cámara de la app nunca pasan por la galería; si eliges una ya hecha, la original sigue allí. El permiso de cámara es opcional y se pide al usarla. La app no tiene permiso para ver tus fotos: solo recibe la que elijas.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-**Si cambias de móvil**, el historial no se puede recuperar en el nuevo, aunque copies los datos, porque la clave se queda en el antiguo.
+### 🗺️ See it at a glance
 
-**Cuánto tiempo.** El sitio se guarda en cuanto se obtiene, antes de que respondas, para no perderlo:
+- Map widget with zoom buttons
+- Details widget with the time and buttons
+- Your note, visible on both
 
-- Si pulsas «Descartar», o el coche vuelve a conectarse antes de que llegue la pregunta, se borra.
-- Si no respondes, queda como «sin confirmar».
-- Se conservan los últimos 200 sitios. Puedes borrarlos uno a uno; la foto de un sitio borrado se elimina la próxima vez que se inicia la app.
-- Del widget se guardan los mapas del último sitio y hasta 8 MB de imágenes de mapas recientes.
-- Al desinstalar la app o borrar sus datos desde Android, se elimina todo.
+</td>
+<td width="50%" valign="top">
 
-**Qué sale del móvil, y cuándo.**
+### 🎨 Make it yours
 
-| Destino | Cuándo | Qué recibe |
-|---|---|---|
-| GitHub | Al buscar o descargar versiones | Tu dirección IP. Ninguna ubicación |
-| OpenStreetMap | Solo con el widget en modo mapa: al guardar un sitio, cargar el mapa o cambiar el zoom | Tu dirección IP y qué zona del mapa necesitas (unas calles alrededor), no el punto exacto |
-| Tu app de mapas o Google Maps | Al pulsar «Mapa» o «Cómo llegar» | Las coordenadas del sitio |
-| La app y la persona que elijas | Al pulsar «Compartir» | Un enlace a Google Maps con las coordenadas y la nota, no la foto |
+- Five themes, light and dark, or follow your phone
+- In English and Spanish
+- Updates from the app itself
 
-Cada servicio trata esos datos según su propia política de privacidad.
+</td>
+</tr>
+</table>
 
-### Privacy
+<p align="center"><img src="docs/img/temas-en.webp" width="860" alt="The five themes: Aurora, Sunset, Coast, Mist and Slate"></p>
 
-Aparcado has no server, accounts, ads or analytics.
+## Smaller than a photo
 
-**Can the creator see where I park?** No. The app sends them nothing: no locations, notes or photos, and not who uses it. They cannot look them up remotely either, even if they gave you the app or know you. All they can see is how many times each version has been downloaded from GitHub, not by whom. They will only know a location if you share it with them. The code is public, so anyone can check this.
+| | Size |
+|---|---|
+| Download | **0.1 MB** |
+| 200 parking spots with notes | Less than 0.1 MB |
+| Widget maps, if you use them | 10 MB at most |
+| Each photo | About 0.2 MB, with a maximum of 50 MB in total |
 
-**What about other people?** Anyone holding your unlocked phone can open the app and see the history. The widget and notifications also show details of the last spot.
+<a id="privacidad"></a>
 
-**When location is obtained.** Only when your phone disconnects from the car stereo you chose, or when you tap “Save now” or “Test the question”. The app looks for it for up to 45 seconds and does not record your trips. If there is no signal, it uses the phone's last known position, up to 15 minutes old.
+## Privacy
 
-**How it is processed.** The app picks the most accurate position on the phone itself. Android works out the position using GPS, Wi-Fi and mobile networks. Depending on your phone's location settings, Google or the manufacturer may take part in that, which Aparcado does not control.
+<sub>[En español](docs/PRIVACIDAD.md)</sub>
 
-**What is stored.** For each spot: coordinates, date and time, accuracy, whether it is confirmed and, if you add them, a note and a photo. Also your car stereo's name and Bluetooth address, and your settings.
+**Nobody else sees where you park, not even the app's creator.** There is no server, account, ads or analytics.
 
-**Where it is stored.** In the app's private storage, which other apps cannot access. In addition, the history, notes, photos and maps are stored encrypted (AES-256) with a key protected by Android Keystore, which cannot leave your phone. Anyone who copies the files cannot read them without it. Your settings and your car stereo's name and Bluetooth address are not encrypted, and the internal names of photos and maps include the date of the spot. Nothing is included in Google's backup. The copy of the photo that Aparcado keeps does not appear in your gallery and has no metadata. Photos taken with the app's camera never go through the gallery; if you choose an existing one, the original stays there. Camera permission is optional and requested when you use it. The app has no permission to see your photos: it only receives the one you choose.
+- Your history, notes and photos are stored **encrypted on your phone**.
+- Location is checked **only when you park** or when you ask for it. It does not record your trips.
+- A spot leaves your phone if you share it or open it in a map. With the map widget, OpenStreetMap sees the approximate area.
 
-**If you change phones**, the history cannot be recovered on the new one, even if you copy the data, because the key stays on the old one.
+[**All the details, including what leaves your phone and when →**](docs/PRIVACY.md)
 
-**For how long.** A spot is stored as soon as it is obtained, before you answer, so that it is not lost:
+## Install
 
-- If you tap “Discard”, or the car reconnects before the question arrives, it is deleted.
-- If you do not answer, it stays as “Not confirmed”.
-- The last 200 spots are kept. You can delete them one by one; a deleted spot's photo is removed the next time the app starts.
-- For the widget, the app keeps the maps of the last spot and up to 8 MB of recent map images.
-- Uninstalling the app, or clearing its data in Android, deletes everything.
+You need **Android 13 or later** and a car with Bluetooth.
 
-**What leaves your phone, and when.**
+1. [Download the APK](https://github.com/kekojones-ffn/aparcado/releases/latest/download/aparcado.apk) and open it.
+2. Grant the permissions. Location must be **“Allow all the time”**, because the app works while closed.
+3. Choose your car stereo. That's it.
 
-| Destination | When | What it receives |
-|---|---|---|
-| GitHub | When checking for or downloading updates | Your IP address. No location |
-| OpenStreetMap | Only with the widget in map mode: when you save a spot, load the map or change the zoom | Your IP address and which map area you need (a few streets around), not the exact spot |
-| Your maps app or Google Maps | When you tap “Map” or “Directions” | The spot's coordinates |
-| The app and person you choose | When you tap “Share” | A Google Maps link with the coordinates, and the note, not the photo |
+<details>
+<summary><b>Android warns me that the app may be dangerous</b></summary>
+<br>
 
-Each service handles that data under its own privacy policy.
+This is normal when you install an app from outside a store. Play Protect may offer to scan it, and Xiaomi phones also show a Mi Protect warning about the “installation source”. Feel free to scan it, and the code is here for anyone who wants to check it.
 
-## Desarrollo
+</details>
 
-Java sin librerías externas. Hacen falta JDK 17 y Android SDK 35 (`platforms;android-35` y `build-tools;35.0.0`), en `.herramientas/jdk` y `.herramientas/sdk` o en `JAVA_HOME` y `ANDROID_HOME`.
+<details>
+<summary><b>The question does not arrive</b></summary>
+<br>
 
-- `./compilar.sh` genera `aparcado.apk`. La primera vez crea una clave en `firma/`, que no se sube al repositorio.
-- `./publicar.sh` sube el código y crea la release: `v1.N` si trae novedades y `v1.N.C` si solo corrige errores. Lee el token de GitHub de `.env` (`GITHUB_TOKEN=...`), que tampoco se sube. Antes hay que aumentar `VERSION` en `compilar.sh`, añadir los cambios a `novedades/es.txt` y `novedades/en.txt` (secciones Novedad, Corregido y Eliminado, contando solo lo que hace la versión) y confirmar los cambios en git.
+It is usually the battery saver. The app shows what still needs to be turned on. On Xiaomi, Redmi and POCO phones you also have to allow **autostart**. Use “Test the question” to check that everything works.
+
+</details>
+
+<details>
+<summary><b>What if I change phones?</b></summary>
+<br>
+
+The history cannot be moved to the new one. It is encrypted with a key that cannot leave the old phone.
+
+</details>
+
+## Development
+
+Plain Java, with no external libraries and no Gradle.
+
+<details>
+<summary><b>Build and publish</b></summary>
+<br>
+
+You need JDK 17 and Android SDK 35 (`platforms;android-35` and `build-tools;35.0.0`), in `.herramientas/jdk` and `.herramientas/sdk` or in `JAVA_HOME` and `ANDROID_HOME`.
+
+- `./compilar.sh` builds `aparcado.apk`. The first time, it creates a signing key in `firma/`, which is not uploaded.
+- `./publicar.sh` pushes the code and creates the release.
+- `docs/pantallas.py` draws the images on this page.
+
+</details>
+
+---
+
+<sub>Maps © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The images recreate the app with a made-up map and spots.</sub>
