@@ -115,4 +115,13 @@
     <string name="hoy_ejemplo">Today, 18:42</string>
     <string name="acercar">Zoom in</string>
     <string name="alejar">Zoom out</string>
+    <string name="nota">Note</string>
+    <string name="nota_ejemplo">Level −2, space 45…</string>
+    <string name="foto">Photo</string>
+    <string name="ver_foto">View photo</string>
+    <string name="cambiar_foto">Retake photo</string>
+    <string name="quitar_foto">Remove photo</string>
+    <string name="fallo_foto">Could not save the photo</string>
+    <string name="compartir">Share</string>
+    <string name="compartir_texto">My car is parked here: %1$s</string>
 </resources>

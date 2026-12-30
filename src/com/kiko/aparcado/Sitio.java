@@ -20,6 +20,7 @@ class Sitio {
     final int precision;       // metros
     final boolean antigua;     // sin GPS al aparcar: última posición conocida
     boolean confirmado;
+    String nota = "";
 
     Sitio(long id, double lat, double lon, int precision, boolean antigua, boolean confirmado) {
         this.id = id; this.lat = lat; this.lon = lon;
@@ -29,11 +30,12 @@ class Sitio {
     Sitio(JSONObject o) throws JSONException {
         this(o.getLong("id"), o.getDouble("lat"), o.getDouble("lon"),
                 o.getInt("prec"), o.getBoolean("antigua"), o.getBoolean("ok"));
+        nota = o.optString("nota");
     }
 
     JSONObject json() throws JSONException {
         return new JSONObject().put("id", id).put("lat", lat).put("lon", lon)
-                .put("prec", precision).put("antigua", antigua).put("ok", confirmado);
+                .put("prec", precision).put("antigua", antigua).put("ok", confirmado).put("nota", nota);
     }
 
     /** El idioma de la app, con las costumbres regionales del móvil si coinciden. */
@@ -66,6 +68,14 @@ class Sitio {
 
     Intent mapa(Context c) {
         return new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + coord() + "?q=" + coord() + "(" + Uri.encode(c.getString(R.string.coche)) + ")"));
+    }
+
+    /** Abre el menú de compartir del móvil con un enlace que funciona en cualquier teléfono. */
+    Intent compartir(Context c) {
+        String t = c.getString(R.string.compartir_texto, "https://www.google.com/maps/search/?api=1&query=" + coord());
+        if (!nota.isEmpty()) t += "\n" + nota;
+        return Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t),
+                c.getString(R.string.compartir));
     }
 
     Intent comoLlegar() {

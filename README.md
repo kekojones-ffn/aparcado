@@ -22,7 +22,7 @@ Hay un widget para la pantalla de inicio con dos modos: los datos del último ap
 
 ## Privacidad
 
-El historial se guarda solo en el móvil. La app usa internet para consultar y descargar versiones desde GitHub. Si pones el widget en modo mapa, también pide a OpenStreetMap las imágenes de la zona cuando guardas un aparcamiento o pulsas «Cargar mapa»: verá tu dirección IP y la zona aproximada, no el punto exacto. Al abrir un sitio en el mapa, su ubicación pasa a la app de mapas.
+El historial, las notas y las fotos se guardan solo en el móvil. Al compartir un sitio se envían un enlace al mapa y la nota, no la foto. La app usa internet para consultar y descargar versiones desde GitHub. Si pones el widget en modo mapa, también pide a OpenStreetMap las imágenes de la zona cuando guardas un aparcamiento o pulsas «Cargar mapa»: verá tu dirección IP y la zona aproximada, no el punto exacto. Al abrir un sitio en el mapa, su ubicación pasa a la app de mapas.
 
 ## Desarrollo
 

@@ -91,6 +91,14 @@ class Datos {
         return r;
     }
 
+    Sitio anotar(long id, String nota) {
+        List<Sitio> l = sitios();
+        Sitio r = null;
+        for (Sitio s : l) if (s.id == id) { s.nota = nota.trim(); r = s; }
+        guardar(l);
+        return r;
+    }
+
     private void guardar(List<Sitio> l) {
         JSONArray a = new JSONArray();
         try {

@@ -53,6 +53,9 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
             </intent-filter>
         </activity>
+        <!-- Solo para que la cámara entregue la foto en un archivo temporal, con permiso puntual. -->
+        <provider android:name=".Foto" android:authorities="com.kiko.aparcado.foto"
+            android:exported="false" android:grantUriPermissions="true"/>
         <service android:name=".MapaJob" android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE"/>
         <service android:name=".RevisionJob" android:exported="true"

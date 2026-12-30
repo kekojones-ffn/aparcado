@@ -115,4 +115,13 @@
     <string name="hoy_ejemplo">Hoy, 18:42</string>
     <string name="acercar">Acercar el mapa</string>
     <string name="alejar">Alejar el mapa</string>
+    <string name="nota">Nota</string>
+    <string name="nota_ejemplo">Planta −2, plaza 45…</string>
+    <string name="foto">Foto</string>
+    <string name="ver_foto">Ver foto</string>
+    <string name="cambiar_foto">Hacer otra</string>
+    <string name="quitar_foto">Quitar foto</string>
+    <string name="fallo_foto">No se ha podido guardar la foto</string>
+    <string name="compartir">Compartir</string>
+    <string name="compartir_texto">Mi coche está aquí: %1$s</string>
 </resources>

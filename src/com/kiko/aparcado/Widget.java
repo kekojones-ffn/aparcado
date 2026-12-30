@@ -146,7 +146,7 @@ public class Widget extends AppWidgetProvider {
 
         v.setTextViewText(R.id.titulo, s == null ? c.getString(R.string.sin_guardar) : s.fechaCorta(c));
         v.setTextViewText(R.id.detalle, s == null ? c.getString(R.string.sin_ubicacion) : !s.confirmado ? c.getString(R.string.sin_confirmar)
-                : datos.conectado() ? c.getString(R.string.ultimo) : c.getString(R.string.aqui));
+                : !s.nota.isEmpty() ? s.nota : datos.conectado() ? c.getString(R.string.ultimo) : c.getString(R.string.aqui));
         v.setViewVisibility(R.id.llegar, s == null || pequeno && cargar ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.guardar, pequeno && s != null && !cargar ? View.GONE : View.VISIBLE);
 

@@ -1,5 +1,7 @@
 # 1.8
 - The map widget now has + and − buttons to zoom in or out, and it remembers the level you choose.
+- Add a note or a photo to each parking spot, such as "level −2, space 45". You can do it from the notification too.
+- Share your car's location through any app you choose.
 
 # 1.7
 - The app is now available in English and Spanish. It follows your phone's language, and uses English for any other.

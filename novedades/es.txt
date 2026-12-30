@@ -1,5 +1,7 @@
 # 1.8
 - El widget de mapa tiene botones + y − para acercarlo o alejarlo, y recuerda el nivel que elijas.
+- Añade una nota o una foto a cada aparcamiento, por ejemplo «planta −2, plaza 45». También desde la notificación.
+- Comparte la ubicación del coche por la app que elijas.
 
 # 1.7
 - La app ya está en español y en inglés. Usa el idioma del móvil; si es otro, se muestra en inglés.

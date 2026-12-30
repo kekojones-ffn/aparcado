@@ -1,25 +1,51 @@
 package com.kiko.aparcado;
 
 import android.Manifest;
+import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.util.Log;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import java.io.IOException;
 import java.util.List;
 
 public class MainActivity extends Pantalla {
     static final String ACTUALIZAR = "com.kiko.aparcado.ACTUALIZAR";
+    static final String FOTO = "com.kiko.aparcado.FOTO";
+    private static final int CAMARA = 7;
+    private long fotoId; // sitio para el que está abierta la cámara
     private long abierto; // sitio del historial con las acciones desplegadas
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         RevisionJob.programar(this);
         Actualizador.revisarSiToca(this);
-        if (b == null) atender(getIntent());
+        if (b == null) {
+            Foto.limpiar(this);
+            atender(getIntent());
+        } else {
+            fotoId = b.getLong("foto");
+        }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        b.putLong("foto", fotoId);
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -29,6 +55,7 @@ public class MainActivity extends Pantalla {
 
     private void atender(Intent i) {
         if (ACTUALIZAR.equals(i.getAction())) Actualizador.instalar(this, null);
+        if (FOTO.equals(i.getAction())) hacerFoto(i.getLongExtra("id", 0));
     }
 
     @Override void repintar() {
@@ -62,11 +89,14 @@ public class MainActivity extends Pantalla {
         if (!sitios.isEmpty()) {
             Sitio s = sitios.get(0);
             LinearLayout p = panel();
-            cabecera(p, R.drawable.ic_auto, tema.icono1, s.fechaCorta(this),
+            LinearLayout alto = cabecera(p, R.drawable.ic_auto, tema.icono1, s.fechaCorta(this),
                     (datos.conectado() ? getString(R.string.ultimo) : getString(R.string.aqui)) + "\n" + s.detalle(this));
+            botonIcono(alto, R.drawable.ic_compartir, getString(R.string.compartir), () -> abrir(s.compartir(this)));
+            pintarNotaYFoto(p, s);
             LinearLayout f = fila(p, 14);
             boton(f, R.drawable.ic_ruta, getString(R.string.como_llegar), true, () -> abrir(s.comoLlegar()));
             boton(f, R.drawable.ic_mapa, getString(R.string.mapa), false, () -> abrir(s.mapa(this)));
+            botonesNotaYFoto(p, s);
             if (!s.confirmado) boton(p, R.drawable.ic_ok, getString(R.string.confirmar_sitio), false, () -> confirmar(s));
         }
         boton(caja, R.drawable.ic_guardar, getString(R.string.guardar_ahora), sitios.isEmpty(), () -> {
@@ -87,18 +117,121 @@ public class MainActivity extends Pantalla {
         }), margen(LLENO, 0, 12));
         cabecera(p, s.confirmado ? R.drawable.ic_lugar : R.drawable.ic_reloj,
                 s.confirmado ? tema.icono1 : tema.icono2, s.fechaCorta(this),
-                s.confirmado ? s.detalle(this) : getString(R.string.sin_confirmar));
+                !s.confirmado ? getString(R.string.sin_confirmar) : s.nota.isEmpty() ? s.detalle(this) : s.nota);
         p.setOnClickListener(v -> { abierto = abierto == s.id ? 0 : s.id; repintar(); });
         if (abierto != s.id) return;
+        pintarNotaYFoto(p, s);
         LinearLayout f = fila(p, 12);
         boton(f, R.drawable.ic_mapa, getString(R.string.mapa), false, () -> abrir(s.mapa(this)));
         boton(f, R.drawable.ic_ruta, getString(R.string.como_llegar), false, () -> abrir(s.comoLlegar()));
+        botonesNotaYFoto(p, s);
         LinearLayout g = fila(p, 8);
         if (!s.confirmado) boton(g, R.drawable.ic_ok, getString(R.string.guardar), true, () -> confirmar(s));
+        else boton(g, R.drawable.ic_compartir, getString(R.string.compartir), false, () -> abrir(s.compartir(this)));
         boton(g, R.drawable.ic_borrar, getString(R.string.borrar), false, () -> dialogo()
                 .setMessage(getString(R.string.borrar_pregunta, s.fecha(this)))
                 .setPositiveButton(getString(R.string.borrar), (d, w) -> datos.borrar(s.id))
                 .setNegativeButton(getString(R.string.cancelar), null).show());
+    }
+
+    private void pintarNotaYFoto(LinearLayout p, Sitio s) {
+        if (!s.nota.isEmpty()) texto(p, s.nota, 16, false, tema.texto).setPadding(0, dp(12), 0, 0);
+        Bitmap b = Foto.hay(this, s.id) ? Foto.miniatura(this, s.id) : null;
+        if (b == null) return;
+        ImageView v = new ImageView(this);
+        v.setImageBitmap(b);
+        v.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        redondear(v);
+        v.setContentDescription(getString(R.string.ver_foto));
+        v.setOnClickListener(x -> verFoto(s));
+        LinearLayout.LayoutParams l = margen(LLENO, 0, 12);
+        l.height = dp(150);
+        p.addView(v, l);
+    }
+
+    private void botonesNotaYFoto(LinearLayout p, Sitio s) {
+        LinearLayout f = fila(p, 8);
+        boton(f, R.drawable.ic_nota, getString(R.string.nota), false, () -> escribirNota(s));
+        boton(f, R.drawable.ic_foto, getString(R.string.foto), false, () -> {
+            if (!Foto.hay(this, s.id)) { hacerFoto(s.id); return; }
+            dialogo().setItems(new String[]{getString(R.string.ver_foto), getString(R.string.cambiar_foto),
+                    getString(R.string.quitar_foto)}, (d, i) -> {
+                if (i == 0) verFoto(s);
+                else if (i == 1) hacerFoto(s.id);
+                else { Foto.borrar(this, s.id); repintar(); }
+            }).show();
+        });
+    }
+
+    private void escribirNota(Sitio s) {
+        AlertDialog.Builder d = dialogo();
+        EditText e = new EditText(d.getContext());
+        e.setText(s.nota);
+        e.setSelection(s.nota.length());
+        e.setHint(R.string.nota_ejemplo);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(200)});
+        FrameLayout m = new FrameLayout(this);
+        m.setPadding(dp(20), dp(8), dp(20), 0);
+        m.addView(e);
+        AlertDialog a = d.setTitle(R.string.nota).setView(m)
+                .setPositiveButton(R.string.guardar, (x, w) -> {
+                    Sitio n = datos.anotar(s.id, e.getText().toString());
+                    if (n != null) Avisos.refrescar(this, n);
+                })
+                .setNegativeButton(R.string.cancelar, null).create();
+        a.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        a.show();
+        e.requestFocus();
+    }
+
+    private void verFoto(Sitio s) {
+        ImageView v = new ImageView(this);
+        v.setImageBitmap(Foto.entera(this, s.id));
+        v.setAdjustViewBounds(true);
+        v.setContentDescription(getString(R.string.foto));
+        redondear(v);
+        Dialog d = flotar(v);
+        v.setOnClickListener(x -> d.dismiss());
+    }
+
+    private void hacerFoto(long id) {
+        if (datos.buscar(id) == null) return;
+        fotoId = id;
+        Foto.temporal(this).delete();
+        Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, Foto.DESTINO)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        i.setClipData(ClipData.newRawUri("", Foto.DESTINO));
+        try {
+            startActivityForResult(i, CAMARA);
+        } catch (ActivityNotFoundException e) {
+            aviso(getString(R.string.sin_app));
+        }
+    }
+
+    @Override protected void onActivityResult(int codigo, int resultado, Intent i) {
+        if (codigo != CAMARA) { super.onActivityResult(codigo, resultado, i); return; }
+        long id = fotoId;
+        fotoId = 0;
+        if (resultado != RESULT_OK || Foto.temporal(this).length() == 0) {
+            Foto.temporal(this).delete();
+            return;
+        }
+        new Thread(() -> {
+            boolean bien = false;
+            try {
+                Foto.guardar(getApplicationContext(), id);
+                bien = true;
+            } catch (IOException | RuntimeException e) {
+                Log.e("Aparcado", "No se pudo guardar la foto", e);
+            }
+            boolean ok = bien;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (ok) repintar();
+                else aviso(getString(R.string.fallo_foto));
+            });
+        }).start();
     }
 
     private void confirmar(Sitio s) { datos.confirmar(s.id); }

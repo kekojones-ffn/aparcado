@@ -134,6 +134,12 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         return l;
     }
 
+    /** Recorta una imagen con esquinas redondeadas. */
+    void redondear(View v) {
+        v.setBackground(forma(tema.cristal, 0, 20));
+        v.setClipToOutline(true);
+    }
+
     LinearLayout fila(LinearLayout en, int arriba) {
         LinearLayout f = new LinearLayout(this);
         f.setGravity(Gravity.CENTER_VERTICAL);
@@ -278,7 +284,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         flotar(p).setOnCancelListener(x -> datos.versionVista(version));
     }
 
-    private Dialog flotar(View contenido) {
+    Dialog flotar(View contenido) {
         Dialog d = new Dialog(this);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         d.setContentView(contenido);
