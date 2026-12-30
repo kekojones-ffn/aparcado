@@ -6,6 +6,7 @@ import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -37,6 +38,8 @@ public class MainActivity extends Pantalla {
         Actualizador.revisarSiToca(this);
         if (b == null) {
             Foto.limpiar(this);
+            Context app = getApplicationContext();
+            new Thread(() -> Archivos.migrar(app)).start();
             atender(getIntent());
         } else {
             fotoId = b.getLong("foto");

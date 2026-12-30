@@ -6,26 +6,27 @@ import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
-import android.net.http.HttpResponseCache;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.file.Files;
+import java.security.GeneralSecurityException;
+import java.util.Arrays;
+import java.util.Comparator;
 
-/** Mapa de los alrededores del último sitio, con teselas de OpenStreetMap. Se guarda en el móvil. */
+/** Mapa de los alrededores del último sitio, con teselas de OpenStreetMap. Se guarda cifrado en el móvil. */
 class Mapa {
     static final int ZOOM_MIN = 15, ZOOM_INICIAL = 17, ZOOM_MAX = 18;
     private static final int TESELA = 256, ANCHO = 640, ALTO = 384;
+    private static final long MAX_CACHE = 8_000_000, CADUCA_MS = 7 * 24 * 3600_000L;
     private static final float ALTURA_COCHE = 0.4f; // algo por encima del centro: abajo va la barra
 
-    private static File archivo(Context c, long id, int zoom) {
-        return new File(c.getFilesDir(), "mapa-" + id + "-" + zoom + ".png");
-    }
+    private static String archivo(long id, int zoom) { return "mapa-" + id + "-" + zoom + ".png"; }
 
-    static boolean hay(Context c, long id, int zoom) { return archivo(c, id, zoom).exists(); }
+    static boolean hay(Context c, long id, int zoom) { return Archivos.hay(c, archivo(id, zoom)); }
 
     /**
      * El mapa guardado con el coche encima, o null si no hay ninguno de este sitio. Si falta el nivel pedido,
@@ -36,7 +37,8 @@ class Mapa {
         for (int z = ZOOM_MIN; z <= ZOOM_MAX; z++)
             if (hay(c, s.id, z) && (mejor == 0 || Math.abs(z - zoom) < Math.abs(mejor - zoom))) mejor = z;
         if (mejor == 0) return null;
-        Bitmap original = BitmapFactory.decodeFile(archivo(c, s.id, mejor).getPath());
+        byte[] datos = Archivos.leer(c, archivo(s.id, mejor));
+        Bitmap original = datos == null ? null : BitmapFactory.decodeByteArray(datos, 0, datos.length);
         if (original == null) return null;
         Bitmap b = Bitmap.createBitmap(ANCHO, ALTO, Bitmap.Config.ARGB_8888);
         Canvas base = new Canvas(b);
@@ -75,35 +77,74 @@ class Mapa {
         Bitmap b = Bitmap.createBitmap(ANCHO, ALTO, Bitmap.Config.ARGB_8888);
         Canvas lienzo = new Canvas(b);
         int n = 1 << zoom;
-        // Guarda las teselas y respeta su caducidad: al aparcar siempre en la misma calle no se repiten.
-        if (HttpResponseCache.getInstalled() == null)
-            HttpResponseCache.install(new File(c.getCacheDir(), "teselas"), 8_000_000);
         for (long ty = Math.floorDiv(y0, TESELA); ty * TESELA < y0 + ALTO; ty++) {
             for (long tx = Math.floorDiv(x0, TESELA); tx * TESELA < x0 + ANCHO; tx++) {
                 Bitmap t = tesela(c, zoom, Math.floorMod(tx, n), ty);
                 lienzo.drawBitmap(t, tx * TESELA - x0, ty * TESELA - y0, null);
             }
         }
-        HttpResponseCache cache = HttpResponseCache.getInstalled();
-        if (cache != null) cache.flush();
-        // Primero a un temporal, para que el widget nunca lea un archivo a medias.
-        File tmp = new File(c.getFilesDir(), "mapa.tmp");
-        try (OutputStream out = new FileOutputStream(tmp)) {
-            b.compress(Bitmap.CompressFormat.PNG, 100, out);
-        }
+        recortarCache(c);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.PNG, 100, out);
         limpiar(c, s.id);
-        if (!tmp.renameTo(archivo(c, s.id, zoom))) throw new IOException("No se pudo guardar el mapa");
+        Archivos.escribir(c, archivo(s.id, zoom), out.toByteArray());
     }
 
     /** Borra los mapas de los demás sitios. */
     static void limpiar(Context c, long salvo) {
-        File[] l = c.getFilesDir().listFiles((d, nombre) -> nombre.startsWith("mapa-") && !nombre.startsWith("mapa-" + salvo + "-"));
-        if (l != null) for (File f : l) f.delete();
+        for (String n : Archivos.nombres(c, "mapa-")) if (!n.startsWith("mapa-" + salvo + "-")) Archivos.borrar(c, n);
     }
 
+    private static File cache(Context c) {
+        File d = new File(c.getCacheDir(), "mapas");
+        d.mkdirs();
+        return d;
+    }
+
+    private static void recortarCache(Context c) {
+        File[] l = cache(c).listFiles();
+        if (l == null) return;
+        Arrays.sort(l, Comparator.comparingLong(File::lastModified).reversed());
+        long total = 0;
+        for (File f : l) if ((total += f.length()) > MAX_CACHE) f.delete();
+    }
+
+    /**
+     * Guarda cada tesela 7 días, como pide OpenStreetMap: al aparcar siempre en la misma calle no se repiten.
+     * Van cifradas y con un nombre opaco, porque juntas dirían por dónde aparcas.
+     */
     private static Bitmap tesela(Context c, int zoom, long x, long y) throws IOException {
-        HttpURLConnection h = (HttpURLConnection) new URL(
-                "https://tile.openstreetmap.org/" + zoom + "/" + x + "/" + y + ".png").openConnection();
+        String ruta = zoom + "/" + x + "/" + y;
+        File f;
+        byte[] guardada = null;
+        try {
+            f = new File(cache(c), Cifra.nombre(c, ruta));
+            if (f.exists()) guardada = Cifra.descifrar(c, Files.readAllBytes(f.toPath()), ruta);
+        } catch (GeneralSecurityException e) {
+            throw new IOException(e);
+        }
+        byte[] datos = guardada;
+        if (guardada == null || System.currentTimeMillis() - f.lastModified() > CADUCA_MS) {
+            try {
+                datos = pedir(c, ruta);
+                Files.write(f.toPath(), Cifra.cifrar(c, datos, ruta));
+            } catch (GeneralSecurityException e) {
+                throw new IOException(e);
+            } catch (IOException e) {
+                if (guardada == null) throw e;
+                datos = guardada; // sin conexión, mejor un mapa de hace unos días que ninguno
+            }
+        }
+        Bitmap b = BitmapFactory.decodeByteArray(datos, 0, datos.length);
+        if (b == null) {
+            f.delete();
+            throw new IOException("Tesela ilegible");
+        }
+        return b;
+    }
+
+    private static byte[] pedir(Context c, String ruta) throws IOException {
+        HttpURLConnection h = (HttpURLConnection) new URL("https://tile.openstreetmap.org/" + ruta + ".png").openConnection();
         h.setConnectTimeout(15_000);
         h.setReadTimeout(20_000);
         // OpenStreetMap exige que cada app se identifique.
@@ -111,9 +152,7 @@ class Mapa {
         try (InputStream in = h.getInputStream()) {
             // Al bloquear responde 200 con un cartel en vez del mapa.
             if (h.getHeaderField("x-blocked") != null) throw new IOException("OpenStreetMap ha bloqueado la petición");
-            Bitmap b = BitmapFactory.decodeStream(in);
-            if (b == null) throw new IOException("Tesela ilegible");
-            return b;
+            return in.readAllBytes();
         }
     }
 }

@@ -10,26 +10,29 @@ import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.util.LruCache;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
- * Fotos de los sitios, privadas de la app. Como proveedor solo ofrece un archivo temporal, donde la app
+ * Fotos de los sitios, cifradas y privadas de la app. Como proveedor solo ofrece un archivo temporal, donde la app
  * de cámara deja la foto con un permiso puntual.
  */
 public class Foto extends ContentProvider {
     static final Uri DESTINO = Uri.parse("content://com.kiko.aparcado.foto/foto.jpg");
-    private static final int LADO = 1600;
+    private static final int LADO = 1280, CALIDAD = 80;
+    private static final long MAX_BYTES = 50_000_000; // entre todas
     private static final LruCache<Long, Bitmap> MINIATURAS = new LruCache<>(4);
 
     static File temporal(Context c) { return new File(c.getCacheDir(), "foto.jpg"); }
-    private static File archivo(Context c, long id) { return new File(c.getFilesDir(), "foto-" + id + ".jpg"); }
-    static boolean hay(Context c, long id) { return archivo(c, id).exists(); }
+    private static String archivo(long id) { return "foto-" + id + ".jpg"; }
+    static boolean hay(Context c, long id) { return Archivos.hay(c, archivo(id)); }
 
     /** Reduce la foto de la cámara, la endereza y le quita los metadatos. Bloquea un momento. */
     static void guardar(Context c, long id) throws IOException {
@@ -41,39 +44,62 @@ public class Foto extends ContentProvider {
                 float e = Math.min(1f, (float) LADO / Math.max(an, al));
                 d.setTargetSize(Math.max(1, Math.round(an * e)), Math.max(1, Math.round(al * e)));
             });
-            try (OutputStream out = new FileOutputStream(archivo(c, id))) {
-                b.compress(Bitmap.CompressFormat.JPEG, 85, out);
-            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, CALIDAD, out);
+            Archivos.escribir(c, archivo(id), out.toByteArray());
             MINIATURAS.remove(id);
+            recortar(c, id);
         } finally {
             tmp.delete();
         }
     }
 
-    static Bitmap entera(Context c, long id) { return BitmapFactory.decodeFile(archivo(c, id).getPath()); }
+    /** Si entre todas pasan del máximo, borra las más antiguas. El sitio y su nota se conservan. */
+    private static void recortar(Context c, long salvo) {
+        List<Long> ids = new ArrayList<>();
+        long total = 0;
+        for (String n : Archivos.nombres(c, "foto-")) {
+            ids.add(Long.parseLong(n.substring(5, n.length() - 4)));
+            total += Archivos.bytes(c, n);
+        }
+        Collections.sort(ids);
+        for (long id : ids) {
+            if (total <= MAX_BYTES) return;
+            if (id == salvo) continue;
+            total -= Archivos.bytes(c, archivo(id));
+            borrar(c, id);
+        }
+    }
+
+    static Bitmap entera(Context c, long id) { return leer(c, id, 1); }
+
+    private static Bitmap leer(Context c, long id, int reduccion) {
+        byte[] d = Archivos.leer(c, archivo(id));
+        if (d == null) return null;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inSampleSize = reduccion;
+        return BitmapFactory.decodeByteArray(d, 0, d.length, o);
+    }
 
     static Bitmap miniatura(Context c, long id) {
         Bitmap b = MINIATURAS.get(id);
         if (b == null) {
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inSampleSize = 2;
-            b = BitmapFactory.decodeFile(archivo(c, id).getPath(), o);
+            b = leer(c, id, 2);
             if (b != null) MINIATURAS.put(id, b);
         }
         return b;
     }
 
     static void borrar(Context c, long id) {
-        archivo(c, id).delete();
+        Archivos.borrar(c, archivo(id));
         MINIATURAS.remove(id);
     }
 
     /** Borra las de sitios que ya no existen. Se hace al abrir la app, para que «Deshacer» recupere también la foto. */
     static void limpiar(Context c) {
         Set<String> validas = new HashSet<>();
-        for (Sitio s : new Datos(c).sitios()) validas.add(archivo(c, s.id).getName());
-        File[] l = c.getFilesDir().listFiles((d, n) -> n.startsWith("foto-") && !validas.contains(n));
-        if (l != null) for (File f : l) f.delete();
+        for (Sitio s : new Datos(c).sitios()) validas.add(archivo(s.id));
+        for (String n : Archivos.nombres(c, "foto-")) if (!validas.contains(n)) Archivos.borrar(c, n);
     }
 
     @Override public boolean onCreate() { return true; }
