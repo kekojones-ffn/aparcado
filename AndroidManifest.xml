@@ -18,7 +18,7 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="true"/>
 
     <application android:label="Aparcado" android:icon="@mipmap/ic_launcher"
-        android:theme="@style/Tema" android:allowBackup="false">
+        android:theme="@style/Tema" android:allowBackup="false" android:localeConfig="@xml/idiomas">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -42,6 +42,9 @@
         <receiver android:name=".Widget" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
         </receiver>

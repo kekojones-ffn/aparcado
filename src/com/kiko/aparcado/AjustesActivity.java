@@ -7,55 +7,56 @@ import android.widget.LinearLayout;
 public class AjustesActivity extends Pantalla {
     @Override void pintar() {
         LinearLayout t = fila(caja, 4);
-        botonIcono(t, R.drawable.ic_atras, "Volver", this::finish);
+        botonIcono(t, R.drawable.ic_atras, getString(R.string.volver), this::finish);
         LinearLayout col = new LinearLayout(this);
         col.setPadding(dp(14), 0, 0, 0);
         t.addView(col, margen(0, 1, 0));
-        texto(col, "Ajustes", 26, true, tema.texto).setAccessibilityHeading(true);
+        texto(col, getString(R.string.ajustes), 26, true, tema.texto).setAccessibilityHeading(true);
 
-        seccion("Tema");
-        for (Tema o : Tema.TODOS) opcion(o.clave, o.nombre, o.oscuro ? "Oscuro" : "Claro", o.icono1);
-        opcion(Tema.SISTEMA, "Según el móvil", "Niebla de día y Pizarra en modo oscuro", tema.icono3);
+        seccion(getString(R.string.tema));
+        for (Tema o : Tema.TODOS) opcion(o.clave, getString(o.nombre), o.oscuro ? getString(R.string.oscuro) : getString(R.string.claro), o.icono1);
+        opcion(Tema.SISTEMA, getString(R.string.segun_movil), getString(R.string.segun_movil_detalle), tema.icono3);
 
-        seccion("Coche");
+        seccion(getString(R.string.coche));
         LinearLayout c = panel();
         String coche = datos.cocheNombre();
-        cabecera(c, R.drawable.ic_auto, tema.icono1, coche == null ? "Sin elegir" : coche,
-                "Solo se pregunta al desconectarse de esta radio");
-        boton(c, R.drawable.ic_auto, coche == null ? "Elegir mi coche" : "Cambiar de coche", false, this::elegirCoche);
-        boton(c, R.drawable.ic_campana, "Probar la pregunta", false, () -> {
+        cabecera(c, R.drawable.ic_auto, tema.icono1, coche == null ? getString(R.string.sin_elegir) : coche,
+                getString(R.string.solo_esta_radio));
+        boton(c, R.drawable.ic_auto, coche == null ? getString(R.string.elegir_coche) : getString(R.string.cambiar_coche), false, this::elegirCoche);
+        boton(c, R.drawable.ic_campana, getString(R.string.probar), false, () -> {
             UbicacionService.iniciar(this, UbicacionService.PRUEBA);
-            aviso("La pregunta llegará en 10 a 45 segundos");
+            aviso(getString(R.string.probar_aviso));
         });
 
         seccion("Widgets");
         int[] ids = Widget.ids(this);
-        if (ids.length == 0) texto(panel(), "Mantén pulsada la pantalla de inicio, entra en Widgets y busca Aparcado.",
+        if (ids.length == 0) texto(panel(), getString(R.string.widget_como),
                 15, false, tema.texto2);
         for (int i = 0; i < ids.length; i++) {
             int id = ids[i];
             boolean mapa = datos.widgetMapa(id);
             LinearLayout w = panel();
             cabecera(w, mapa ? R.drawable.ic_mapa : R.drawable.ic_auto, tema.icono3,
-                    ids.length == 1 ? "Tu widget" : "Widget " + (i + 1), (mapa ? "Mapa" : "Datos") + " · toca para cambiarlo");
+                    ids.length == 1 ? getString(R.string.tu_widget) : getString(R.string.widget_n, i + 1),
+                    getString(R.string.widget_modo, mapa ? getString(R.string.mapa) : getString(R.string.datos)));
             w.setOnClickListener(x -> startActivity(new Intent(this, WidgetActivity.class)
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         }
 
-        seccion("Versión");
+        seccion(getString(R.string.version_seccion));
         LinearLayout v = panel();
         boolean nueva = Actualizador.hayNueva(this);
         cabecera(v, R.drawable.ic_descarga, tema.icono3, "Aparcado 1." + Actualizador.instalada(this),
-                nueva ? "Disponible la 1." + datos.versionNueva() : null);
-        if (nueva) boton(v, R.drawable.ic_descarga, "Descargar", true, () -> Actualizador.instalar(this, null));
-        else boton(v, R.drawable.ic_descarga, "Buscar ahora", false, () -> Actualizador.revisar(this, this::aviso));
+                nueva ? getString(R.string.disponible, datos.versionNueva()) : null);
+        if (nueva) boton(v, R.drawable.ic_descarga, getString(R.string.descargar), true, () -> Actualizador.instalar(this, null));
+        else boton(v, R.drawable.ic_descarga, getString(R.string.buscar_ahora), false, () -> Actualizador.revisar(this, this::aviso));
     }
 
     private void opcion(String clave, String nombre, String detalle, int color) {
         boolean elegida = clave.equals(datos.tema());
         LinearLayout p = panel();
         cabecera(p, elegida ? R.drawable.ic_ok : R.drawable.ic_lugar, color, nombre,
-                elegida ? detalle + " · en uso" : detalle);
+                elegida ? getString(R.string.en_uso, detalle) : detalle);
         p.setSelected(elegida);
         p.setOnClickListener(x -> {
             datos.elegirTema(clave);

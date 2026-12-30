@@ -1,9 +1,13 @@
+# 1.7
+- The app is now available in English and Spanish. It follows your phone's language, and uses English for any other.
+- Dates and times follow your phone's format.
+
 # 1.6
 - The first time you open the app after an update, a window tells you what has changed.
 
 # 1.5
 - Home screen widget with two modes: details (time and buttons) or map.
-- The map loads when you save a parking spot, or when you tap "Cargar mapa" (Load map). Map data © OpenStreetMap contributors.
+- The map loads when you save a parking spot, or when you tap "Load map". Map data © OpenStreetMap contributors.
 - Choose the mode when you add the widget, or change it later in Settings.
 
 # 1.4

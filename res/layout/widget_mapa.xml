@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/w_fondo" android:clipToOutline="true">
     <ImageView android:id="@+id/mapa" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="centerCrop" android:contentDescription="Mapa con la ubicación del coche"/>
+        android:scaleType="centerCrop" android:contentDescription="@string/mapa_descripcion"/>
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end"
         android:layout_margin="7dp" android:paddingHorizontal="5dp" android:paddingVertical="1dp"
         android:background="@drawable/w_credito" android:backgroundTint="#D9FFFFFF"
@@ -19,12 +19,12 @@
                 android:maxLines="1" android:ellipsize="end" android:textSize="11.5sp"/>
         </LinearLayout>
         <FrameLayout android:id="@+id/guardar" android:layout_width="42dp" android:layout_height="42dp"
-            android:layout_marginStart="6dp" android:background="@drawable/w_icono" android:contentDescription="Guardar ahora">
+            android:layout_marginStart="6dp" android:background="@drawable/w_icono" android:contentDescription="@string/guardar_ahora">
             <ImageView android:id="@+id/guardar_icono" android:layout_width="20dp" android:layout_height="20dp"
                 android:layout_gravity="center" android:src="@drawable/ic_guardar" android:contentDescription="@null"/>
         </FrameLayout>
         <FrameLayout android:id="@+id/llegar" android:layout_width="42dp" android:layout_height="42dp"
-            android:layout_marginStart="6dp" android:background="@drawable/w_icono" android:contentDescription="Cómo llegar">
+            android:layout_marginStart="6dp" android:background="@drawable/w_icono" android:contentDescription="@string/como_llegar">
             <ImageView android:id="@+id/llegar_icono" android:layout_width="20dp" android:layout_height="20dp"
                 android:layout_gravity="center" android:src="@drawable/ic_ruta" android:contentDescription="@null"/>
         </FrameLayout>

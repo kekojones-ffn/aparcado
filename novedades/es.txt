@@ -1,3 +1,7 @@
+# 1.7
+- La app ya está en español y en inglés. Usa el idioma del móvil; si es otro, se muestra en inglés.
+- Las fechas y las horas siguen el formato de tu móvil.
+
 # 1.6
 - Al abrir la app por primera vez después de actualizarla, una ventana te cuenta qué ha cambiado.
 

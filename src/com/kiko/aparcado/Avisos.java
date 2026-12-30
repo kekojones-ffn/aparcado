@@ -13,11 +13,11 @@ class Avisos {
 
     private static NotificationManager gestor(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel("pregunta", "Pregunta al aparcar",
+        nm.createNotificationChannel(new NotificationChannel("pregunta", c.getString(R.string.canal_pregunta),
                 NotificationManager.IMPORTANCE_HIGH));
-        nm.createNotificationChannel(new NotificationChannel("estado", "Coche aparcado y búsqueda",
+        nm.createNotificationChannel(new NotificationChannel("estado", c.getString(R.string.canal_estado),
                 NotificationManager.IMPORTANCE_LOW));
-        nm.createNotificationChannel(new NotificationChannel("version", "Versiones nuevas",
+        nm.createNotificationChannel(new NotificationChannel("version", c.getString(R.string.canal_version),
                 NotificationManager.IMPORTANCE_DEFAULT));
         return nm;
     }
@@ -40,41 +40,41 @@ class Avisos {
     }
 
     static Notification buscando(Context c) {
-        return base(c, "estado", "Guardando dónde está el coche…", "Espero por si solo ha sido un corte")
+        return base(c, "estado", c.getString(R.string.guardando), c.getString(R.string.guardando_detalle))
                 .setOngoing(true).build();
     }
 
     static void preguntar(Context c, Sitio s) {
-        gestor(c).notify(COCHE, base(c, "pregunta", "¿Guardar dónde has aparcado?",
-                s.fecha() + " · " + s.detalle())
-                .addAction(boton("Guardar", respuesta(c, RespuestaReceiver.GUARDAR, s.id)))
-                .addAction(boton("Descartar", respuesta(c, RespuestaReceiver.DESCARTAR, s.id)))
-                .addAction(boton("Ver mapa", PendingIntent.getActivity(c, 1, s.mapa(), FIJO)))
+        gestor(c).notify(COCHE, base(c, "pregunta", c.getString(R.string.pregunta),
+                s.fecha(c) + " · " + s.detalle(c))
+                .addAction(boton(c.getString(R.string.guardar), respuesta(c, RespuestaReceiver.GUARDAR, s.id)))
+                .addAction(boton(c.getString(R.string.descartar), respuesta(c, RespuestaReceiver.DESCARTAR, s.id)))
+                .addAction(boton(c.getString(R.string.ver_mapa), PendingIntent.getActivity(c, 1, s.mapa(c), FIJO)))
                 .build());
     }
 
     static void aparcado(Context c, Sitio s) {
-        gestor(c).notify(COCHE, base(c, "estado", "Coche aparcado aquí", s.fecha() + " · Toca para ver el mapa")
-                .setContentIntent(PendingIntent.getActivity(c, 1, s.mapa(), FIJO))
-                .addAction(boton("Cómo llegar", PendingIntent.getActivity(c, 2, s.comoLlegar(), FIJO)))
+        gestor(c).notify(COCHE, base(c, "estado", c.getString(R.string.aparcado_aqui), c.getString(R.string.toca_mapa, s.fecha(c)))
+                .setContentIntent(PendingIntent.getActivity(c, 1, s.mapa(c), FIJO))
+                .addAction(boton(c.getString(R.string.como_llegar), PendingIntent.getActivity(c, 2, s.comoLlegar(), FIJO)))
                 .setOngoing(true).build());
     }
 
     static void fallo(Context c, String motivo) {
-        gestor(c).notify(COCHE, base(c, "pregunta", "No he podido guardar dónde está el coche", motivo)
+        gestor(c).notify(COCHE, base(c, "pregunta", c.getString(R.string.fallo), motivo)
                 .setStyle(new Notification.BigTextStyle().bigText(motivo)).setAutoCancel(true).build());
     }
 
     static void versionNueva(Context c, int version) {
         Intent i = new Intent(c, MainActivity.class).setAction(MainActivity.ACTUALIZAR);
-        gestor(c).notify(VERSION, base(c, "version", "Hay una actualización: 1." + version, "Pulsa para descargar")
+        gestor(c).notify(VERSION, base(c, "version", c.getString(R.string.aviso_version, version), c.getString(R.string.pulsa_descargar))
                 .setContentIntent(PendingIntent.getActivity(c, 3, i, FIJO)).setAutoCancel(true).build());
     }
 
     /** La app se cierra al actualizarse; esto confirma que ha ido bien y permite volver a abrirla. */
     static void actualizada(Context c) {
-        gestor(c).notify(VERSION, base(c, "version", "Aparcado se ha actualizado",
-                "Ya tienes la versión 1." + Actualizador.instalada(c)).setAutoCancel(true).build());
+        gestor(c).notify(VERSION, base(c, "version", c.getString(R.string.actualizado),
+                c.getString(R.string.ya_tienes, Actualizador.instalada(c))).setAutoCancel(true).build());
     }
 
     static void quitarVersion(Context c) { gestor(c).cancel(VERSION); }

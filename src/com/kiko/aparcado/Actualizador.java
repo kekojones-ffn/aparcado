@@ -59,10 +59,10 @@ class Actualizador {
             String r;
             try {
                 consultar(c);
-                r = hayNueva(c) ? "Hay una versión nueva" : "Ya tienes la última versión";
+                r = hayNueva(c) ? c.getString(R.string.hay_nueva) : c.getString(R.string.al_dia);
             } catch (IOException | JSONException | RuntimeException e) {
                 Log.w("Aparcado", "No se pudo buscar la versión", e);
-                r = "No se ha podido comprobar. Inténtalo más tarde.";
+                r = c.getString(R.string.sin_comprobar);
             }
             String texto = r;
             if (fin != null) PRINCIPAL.post(() -> fin.accept(texto));
@@ -109,12 +109,12 @@ class Actualizador {
         if (!hayNueva(p) || ocupado) return false;
         if (!p.getPackageManager().canRequestPackageInstalls()) {
             esperaPermiso = true;
-            p.aviso("Permite a Aparcado instalar actualizaciones y vuelve atrás");
+            p.aviso(p.getString(R.string.permite_instalar));
             p.abrir(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + p.getPackageName())));
             return false;
         }
         ocupado = true;
-        if (fin == null) p.aviso("Descargando la actualización…");
+        if (fin == null) p.aviso(p.getString(R.string.descargando_act));
         Context c = p.getApplicationContext();
         String url = new Datos(c).urlNueva();
         new Thread(() -> {
@@ -122,7 +122,7 @@ class Actualizador {
                 descargar(c, url);
             } catch (IOException | RuntimeException e) {
                 Log.e("Aparcado", "Fallo al actualizar", e);
-                PRINCIPAL.post(() -> InstalacionReceiver.aviso(c, "No se ha podido descargar la actualización"));
+                PRINCIPAL.post(() -> InstalacionReceiver.aviso(c, c.getString(R.string.fallo_descarga)));
             } finally {
                 ocupado = false;
                 if (fin != null) PRINCIPAL.post(fin);

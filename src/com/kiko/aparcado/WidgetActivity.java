@@ -18,22 +18,21 @@ public class WidgetActivity extends Pantalla {
 
     @Override void pintar() {
         LinearLayout t = fila(caja, 4);
-        botonIcono(t, R.drawable.ic_atras, "Volver", this::finish);
+        botonIcono(t, R.drawable.ic_atras, getString(R.string.volver), this::finish);
         LinearLayout col = new LinearLayout(this);
         col.setPadding(dp(14), 0, 0, 0);
         t.addView(col, margen(0, 1, 0));
-        texto(col, "Tu widget", 26, true, tema.texto).setAccessibilityHeading(true);
+        texto(col, getString(R.string.tu_widget), 26, true, tema.texto).setAccessibilityHeading(true);
 
         LinearLayout d = panel();
-        cabecera(d, R.drawable.ic_auto, tema.icono1, "Datos", "Hora del aparcamiento y botones");
-        boton(d, R.drawable.ic_ok, "Usar datos", true, () -> elegir(false));
+        cabecera(d, R.drawable.ic_auto, tema.icono1, getString(R.string.datos), getString(R.string.modo_datos));
+        boton(d, R.drawable.ic_ok, getString(R.string.usar_datos), true, () -> elegir(false));
 
         LinearLayout m = panel();
-        cabecera(m, R.drawable.ic_mapa, tema.icono3, "Mapa", "El coche en el mapa, con la hora y los botones");
-        texto(m, "Al guardar un aparcamiento, el mapa se pide a OpenStreetMap, que verá tu dirección IP y la zona "
-                + "aproximada, no el punto exacto.",
+        cabecera(m, R.drawable.ic_mapa, tema.icono3, getString(R.string.mapa), getString(R.string.modo_mapa));
+        texto(m, getString(R.string.osm_aviso),
                 13, false, tema.texto2).setPadding(0, dp(10), 0, 0);
-        boton(m, R.drawable.ic_ok, "Usar mapa", true, () -> elegir(true));
+        boton(m, R.drawable.ic_ok, getString(R.string.usar_mapa), true, () -> elegir(true));
     }
 
     private void elegir(boolean mapa) {

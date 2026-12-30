@@ -228,7 +228,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         LinearLayout col = new LinearLayout(this);
         p.addView(col, margen(0, 1.2f, 0));
         texto(col, mensaje, 14.5f, false, tema.texto);
-        boton(p, R.drawable.ic_deshacer, "Deshacer", true, () -> { quitarBarra(); deshacer.run(); });
+        boton(p, R.drawable.ic_deshacer, getString(R.string.deshacer), true, () -> { quitarBarra(); deshacer.run(); });
         FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(LLENO, JUSTO, Gravity.BOTTOM);
         int abajo = raiz.getRootWindowInsets().getInsets(WindowInsets.Type.systemBars()).bottom;
         l.setMargins(dp(18), 0, dp(18), abajo + dp(14));
@@ -252,14 +252,14 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(dp(20), dp(20), dp(20), dp(18));
         p.setBackground(forma(tema.fondo & 0x00FFFFFF | 0xF0000000, tema.borde, 28));
-        cabecera(p, R.drawable.ic_campana, tema.icono1, "Novedades", "Aparcado 1." + l.get(0).version);
+        cabecera(p, R.drawable.ic_campana, tema.icono1, getString(R.string.novedades), "Aparcado 1." + l.get(0).version);
         LinearLayout lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
         ScrollView s = new ScrollView(this);
         s.addView(lista);
         p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
         for (Novedades n : l) {
-            if (l.size() > 1) texto(lista, "Versión 1." + n.version, 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
+            if (l.size() > 1) texto(lista, getString(R.string.version_n, n.version), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
             for (String cambio : n.cambios) {
                 LinearLayout f = fila(lista, 10);
                 f.setGravity(Gravity.TOP);
@@ -271,7 +271,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             }
         }
         int version = Actualizador.instalada(this);
-        boton(p, R.drawable.ic_ok, "Entendido", true, () -> {
+        boton(p, R.drawable.ic_ok, getString(R.string.entendido), true, () -> {
             ventana.dismiss();
             datos.versionVista(version);
         });
@@ -305,18 +305,18 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(0, 0, dp(12), 0);
         p.addView(col, margen(0, 1, 0));
-        texto(col, "Hay una actualización", 17, true, tema.texto);
-        texto(col, "Versión 1." + version, 15, false, tema.texto);
-        TextView estado = texto(col, "Pulsa para descargar", 13, false, tema.texto2);
+        texto(col, getString(R.string.hay_actualizacion), 17, true, tema.texto);
+        texto(col, getString(R.string.version_n, version), 15, false, tema.texto);
+        TextView estado = texto(col, getString(R.string.pulsa_descargar), 13, false, tema.texto2);
         ImageView b = imagen(R.drawable.ic_descarga, tema.sobreAcento, 56, 15);
         b.setBackground(forma(tema.acento, 0, 19));
-        b.setContentDescription("Descargar e instalar la versión 1." + version);
+        b.setContentDescription(getString(R.string.descargar_version, version));
         p.addView(b);
 
         Dialog d = flotar(p);
         View.OnClickListener descargar = v -> {
             if (!Actualizador.instalar(this, d::dismiss)) { d.dismiss(); return; }
-            estado.setText("Descargando…");
+            estado.setText(getString(R.string.descargando));
             b.setEnabled(false);
             b.setAlpha(0.5f);
             p.setEnabled(false);
@@ -337,15 +337,15 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     void aviso(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
 
     void abrir(Intent i) {
-        try { startActivity(i); } catch (ActivityNotFoundException e) { aviso("No hay ninguna app para abrirlo"); }
+        try { startActivity(i); } catch (ActivityNotFoundException e) { aviso(getString(R.string.sin_app)); }
     }
 
     void elegirCoche() {
-        if (!tiene(Manifest.permission.BLUETOOTH_CONNECT)) { aviso("Falta el permiso de Bluetooth"); return; }
+        if (!tiene(Manifest.permission.BLUETOOTH_CONNECT)) { aviso(getString(R.string.falta_bluetooth)); return; }
         List<BluetoothDevice> l = new ArrayList<>(
                 getSystemService(BluetoothManager.class).getAdapter().getBondedDevices());
         if (l.isEmpty()) {
-            aviso("No hay dispositivos. Enciende el Bluetooth y empareja antes la radio.");
+            aviso(getString(R.string.sin_dispositivos));
             return;
         }
         String[] nombres = new String[l.size()];
@@ -353,7 +353,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             String n = l.get(i).getAlias();
             nombres[i] = n != null ? n : l.get(i).getAddress();
         }
-        dialogo().setTitle("¿Cuál es la radio de tu coche?")
+        dialogo().setTitle(getString(R.string.cual_radio))
                 .setItems(nombres, (d, i) -> datos.elegirCoche(l.get(i).getAddress(), nombres[i])).show();
     }
 }

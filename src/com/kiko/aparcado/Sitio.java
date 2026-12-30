@@ -1,12 +1,12 @@
 package com.kiko.aparcado;
 
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import java.text.DateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Locale;
@@ -36,30 +36,36 @@ class Sitio {
                 .put("prec", precision).put("antigua", antigua).put("ok", confirmado);
     }
 
-    String fecha() {
-        return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, new Locale("es", "ES"))
-                .format(new Date(id));
+    /** El idioma de la app, con las costumbres regionales del móvil si coinciden. */
+    private static Locale idioma(Context c) {
+        Locale movil = c.getResources().getConfiguration().getLocales().get(0), app = Locale.forLanguageTag(c.getString(R.string.idioma));
+        return movil.getLanguage().equals(app.getLanguage()) ? movil : app;
     }
 
-    /** Relativa a hoy: solo para la pantalla, porque en una notificación caducaría. */
-    String fechaCorta() {
-        ZonedDateTime z = Instant.ofEpochMilli(id).atZone(ZoneId.systemDefault());
-        LocalDate hoy = LocalDate.now(), dia = z.toLocalDate();
-        String hora = z.format(DateTimeFormatter.ofPattern("HH:mm"));
-        if (dia.equals(hoy)) return "Hoy, " + hora;
-        if (dia.equals(hoy.minusDays(1))) return "Ayer, " + hora;
-        return z.format(DateTimeFormatter.ofPattern(dia.getYear() == hoy.getYear() ? "d MMM" : "d MMM yyyy",
-                new Locale("es", "ES"))) + ", " + hora;
+    private String hora(Context c) { return android.text.format.DateFormat.getTimeFormat(c).format(new Date(id)); }
+
+    String fecha(Context c) {
+        return DateFormat.getDateInstance(DateFormat.MEDIUM, idioma(c)).format(new Date(id)) + ", " + hora(c);
     }
 
-    String detalle() {
-        return antigua ? "Ubicación aproximada: no había señal GPS" : "Precisión: unos " + precision + " m";
+    /** Relativa a hoy: solo para la pantalla y el widget, porque en una notificación caducaría. */
+    String fechaCorta(Context c) {
+        LocalDate hoy = LocalDate.now(), dia = Instant.ofEpochMilli(id).atZone(ZoneId.systemDefault()).toLocalDate();
+        if (dia.equals(hoy)) return c.getString(R.string.hoy, hora(c));
+        if (dia.equals(hoy.minusDays(1))) return c.getString(R.string.ayer, hora(c));
+        String patron = android.text.format.DateFormat.getBestDateTimePattern(idioma(c),
+                dia.getYear() == hoy.getYear() ? "dMMM" : "dMMMyyyy");
+        return dia.format(DateTimeFormatter.ofPattern(patron, idioma(c))) + ", " + hora(c);
+    }
+
+    String detalle(Context c) {
+        return antigua ? c.getString(R.string.aproximada) : c.getString(R.string.precision, precision);
     }
 
     private String coord() { return String.format(Locale.US, "%.6f,%.6f", lat, lon); }
 
-    Intent mapa() {
-        return new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + coord() + "?q=" + coord() + "(Coche)"));
+    Intent mapa(Context c) {
+        return new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + coord() + "?q=" + coord() + "(" + Uri.encode(c.getString(R.string.coche)) + ")"));
     }
 
     Intent comoLlegar() {

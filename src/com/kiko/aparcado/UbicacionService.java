@@ -40,7 +40,7 @@ public class UbicacionService extends Service implements LocationListener {
             c.startForegroundService(new Intent(c, UbicacionService.class).putExtra("modo", modo));
         } catch (RuntimeException e) {
             Log.e("Aparcado", "Servicio bloqueado", e);
-            Avisos.fallo(c, "Android ha bloqueado el servicio. Abre la app y pulsa «Guardar ahora».");
+            Avisos.fallo(c, c.getString(R.string.bloqueado));
         }
     }
 
@@ -58,7 +58,7 @@ public class UbicacionService extends Service implements LocationListener {
             startForeground(Avisos.BUSCANDO, Avisos.buscando(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
         } catch (RuntimeException e) {
             Log.e("Aparcado", "Sin permiso para el servicio", e);
-            Avisos.fallo(this, "Falta el permiso de ubicación «Permitir siempre». Abre la app para activarlo.");
+            Avisos.fallo(this, getString(R.string.falta_siempre));
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -133,7 +133,7 @@ public class UbicacionService extends Service implements LocationListener {
 
     private void resolver() {
         if (!buscado || !esperado) return;
-        if (sitio == null) Avisos.fallo(this, "No había señal, o la ubicación del móvil está apagada.");
+        if (sitio == null) Avisos.fallo(this, getString(R.string.sin_senal));
         else {
             // Puede haberse confirmado o borrado desde la app durante la espera.
             Sitio actual = new Datos(this).buscar(sitio.id);

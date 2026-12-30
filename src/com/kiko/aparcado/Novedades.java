@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lee novedades/es.txt: apartados «# 1.N», del más nuevo al más antiguo, con líneas «- cambio». */
+/** Lee novedades/es.txt o en.txt: apartados «# 1.N», del más nuevo al más antiguo, con líneas «- cambio». */
 class Novedades {
     final int version;
     final List<String> cambios = new ArrayList<>();
@@ -31,7 +31,7 @@ class Novedades {
         }
         List<Novedades> r = new ArrayList<>();
         try (BufferedReader in = new BufferedReader(new InputStreamReader(
-                c.getAssets().open("es.txt"), StandardCharsets.UTF_8))) {
+                c.getAssets().open(c.getString(R.string.idioma) + ".txt"), StandardCharsets.UTF_8))) {
             Novedades n = null;
             for (String l; (l = in.readLine()) != null; ) {
                 if (l.startsWith("# 1.")) {

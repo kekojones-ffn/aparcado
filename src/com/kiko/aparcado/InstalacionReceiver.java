@@ -21,7 +21,7 @@ public class InstalacionReceiver extends BroadcastReceiver {
             if (confirmar != null) c.startActivity(confirmar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } else if (estado != PackageInstaller.STATUS_SUCCESS && estado != PackageInstaller.STATUS_FAILURE_ABORTED) {
             Log.e("Aparcado", "Instalación: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
-            aviso(c, "Android no ha podido instalar la actualización");
+            aviso(c, c.getString(R.string.fallo_instalar));
         }
     }
 

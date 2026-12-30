@@ -23,7 +23,7 @@ public class Widget extends AppWidgetProvider {
     private static final int FIJO = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
     @Override public void onReceive(Context c, Intent i) {
-        if (REFRESCAR.equals(i.getAction())) actualizar(c);
+        if (REFRESCAR.equals(i.getAction()) || Intent.ACTION_LOCALE_CHANGED.equals(i.getAction())) actualizar(c);
         else if (CARGAR.equals(i.getAction())) {
             List<Sitio> l = new Datos(c).sitios();
             if (!l.isEmpty()) MapaJob.programar(c, l.get(0).id, true);
@@ -90,17 +90,23 @@ public class Widget extends AppWidgetProvider {
             color(v, R.id.guardar_texto, "setTextColor", d.texto, n.texto);
         }
 
-        v.setTextViewText(R.id.titulo, s == null ? "Sin guardar" : s.fechaCorta());
-        v.setTextViewText(R.id.detalle, s == null ? "Aún no hay ubicación" : !s.confirmado ? "Sin confirmar"
-                : datos.conectado() ? "Último aparcamiento" : "Tu coche está aquí");
+        v.setTextViewText(R.id.titulo, s == null ? c.getString(R.string.sin_guardar) : s.fechaCorta(c));
+        v.setTextViewText(R.id.detalle, s == null ? c.getString(R.string.sin_ubicacion) : !s.confirmado ? c.getString(R.string.sin_confirmar)
+                : datos.conectado() ? c.getString(R.string.ultimo) : c.getString(R.string.aqui));
         v.setViewVisibility(R.id.llegar, s == null || pequeno && cargar ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.guardar, pequeno && s != null && !cargar ? View.GONE : View.VISIBLE);
 
         v.setOnClickPendingIntent(android.R.id.background,
                 PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), FIJO));
+        v.setContentDescription(R.id.llegar, c.getString(R.string.como_llegar));
+        v.setContentDescription(R.id.guardar, cargar ? c.getString(R.string.cargar_mapa) : c.getString(R.string.guardar_ahora));
+        if (mapa == null) { // el idioma de la app puede no ser el del escritorio
+            v.setTextViewText(R.id.llegar_texto, c.getString(R.string.como_llegar));
+            v.setTextViewText(R.id.guardar_texto, c.getString(R.string.guardar_ahora));
+        }
         if (cargar) {
             v.setImageViewResource(R.id.guardar_icono, R.drawable.ic_mapa);
-            v.setTextViewText(R.id.guardar_texto, "Cargar mapa");
+            v.setTextViewText(R.id.guardar_texto, c.getString(R.string.cargar_mapa));
             v.setOnClickPendingIntent(R.id.guardar, PendingIntent.getBroadcast(c, 0,
                     new Intent(c, Widget.class).setAction(CARGAR), FIJO));
         } else {

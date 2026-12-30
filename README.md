@@ -1,5 +1,9 @@
 # Aparcado
 
+**English:** Android app that asks whether to save where you parked when your phone disconnects from your car's Bluetooth. It does nothing in other cars. It requires Android 13 or later. Download `aparcado.apk` from [the latest release](https://github.com/kekojones-ffn/aparcado/releases/latest), grant the permissions (location must be “Allow all the time”) and choose your car stereo. Your history stays on your phone. The app only goes online to check for updates on GitHub and, if you use the map widget, to get map images from OpenStreetMap. The app is in English and Spanish.
+
+**Español:**
+
 App Android que pregunta si quieres guardar dónde has aparcado cuando el móvil se desconecta del Bluetooth de tu coche. En otros coches no hace nada.
 
 ## Instalar
