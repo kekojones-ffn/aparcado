@@ -129,6 +129,11 @@
     <string name="privacidad_resumen">Los sitios, las notas y las fotos se guardan cifrados. Quien creó la app no puede ver dónde aparcas.\n\nSolo salen del móvil si compartes un sitio o lo abres en el mapa. Con el widget de mapa, OpenStreetMap ve la zona aproximada.</string>
     <string name="privacidad_mas">Leer más</string>
     <string name="privacidad_ancla">#privacidad</string>
-    <string name="sin_camara">No encuentro ninguna cámara. Elige una foto ya hecha.</string>
-    <string name="que_camara">¿Con qué cámara?</string>
+    <string name="abrir_con">Abrir con</string>
+    <string name="una_vez">Solo una vez</string>
+    <string name="siempre_boton">Siempre</string>
+    <string name="elegir_hecha">Elegir una foto ya hecha</string>
+    <string name="fotos">Fotos</string>
+    <string name="camara_fija">Se abre siempre al pulsar Foto</string>
+    <string name="camara_preguntar">Volver a preguntar</string>
 </resources>

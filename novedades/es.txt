@@ -1,5 +1,5 @@
 # 1.10
-- Corregido: el botón Foto no funcionaba en móviles sin la cámara de fábrica. Ahora usa la que tengas y, si no encuentra ninguna, te deja elegir una foto ya hecha.
+- Corregido: el botón Foto no funcionaba en móviles sin la cámara de fábrica. Ahora eliges con qué cámara abrirla, solo una vez o siempre, o una foto ya hecha.
 - El mapa del widget carga más rápido, sobre todo al cambiar el zoom.
 
 # 1.9

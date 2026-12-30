@@ -4,12 +4,9 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
@@ -28,7 +25,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
 
@@ -209,52 +205,31 @@ public class MainActivity extends Pantalla {
         if (datos.buscar(id) == null) return;
         fotoId = id;
         Foto.temporal(this).delete();
-        Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, Foto.DESTINO)
-                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        i.setClipData(ClipData.newRawUri("", Foto.DESTINO));
-        try {
-            startActivityForResult(i, CAMARA);
-        } catch (ActivityNotFoundException e) {
-            otraCamara(i);
-        }
-    }
-
-    /**
-     * Android solo ofrece la cámara preinstalada; las demás hay que nombrarlas una a una. Se buscan las apps que
-     * se anuncian como cámara y admiten devolver una foto. Si no hay ninguna, se elige una foto ya hecha.
-     */
-    private void otraCamara(Intent foto) {
-        PackageManager pm = getPackageManager();
-        Map<String, String> camaras = new LinkedHashMap<>(); // paquete → nombre
-        for (ResolveInfo r : pm.queryIntentActivities(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
-                PackageManager.ResolveInfoFlags.of(0))) {
-            String paquete = r.activityInfo.packageName;
-            if (new Intent(foto).setPackage(paquete).resolveActivity(pm) != null)
-                camaras.put(paquete, r.activityInfo.applicationInfo.loadLabel(pm).toString());
-        }
-        if (camaras.isEmpty()) {
-            aviso(getString(R.string.sin_camara));
-            try {
-                startActivityForResult(new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"), GALERIA);
-            } catch (ActivityNotFoundException e) {
-                aviso(getString(R.string.sin_app));
-            }
+        Map<String, String> apps = Camaras.disponibles(this);
+        String fija = datos.camara();
+        if (fija != null && apps.containsKey(fija)) {
+            abrirCamara(fija);
             return;
         }
-        String[] paquetes = camaras.keySet().toArray(new String[0]);
-        if (paquetes.length == 1) {
-            abrirCamara(foto, paquetes[0]);
-            return;
-        }
-        dialogo().setTitle(R.string.que_camara).setItems(camaras.values().toArray(new String[0]),
-                (d, n) -> abrirCamara(foto, paquetes[n])).show();
+        String[] claves = apps.keySet().toArray(new String[0]);
+        int[] elegida = {0};
+        dialogo().setTitle(R.string.abrir_con)
+                .setSingleChoiceItems(apps.values().toArray(new String[0]), 0, (d, n) -> elegida[0] = n)
+                .setNegativeButton(R.string.una_vez, (d, w) -> abrirCamara(claves[elegida[0]]))
+                .setPositiveButton(R.string.siempre_boton, (d, w) -> {
+                    datos.camara(claves[elegida[0]]);
+                    abrirCamara(claves[elegida[0]]);
+                }).show();
     }
 
-    private void abrirCamara(Intent foto, String paquete) {
+    private void abrirCamara(String clave) {
+        boolean galeria = Camaras.GALERIA.equals(clave);
         try {
-            startActivityForResult(new Intent(foto).setPackage(paquete), CAMARA);
+            startActivityForResult(galeria ? new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*")
+                    : Camaras.pedirFoto(clave), galeria ? GALERIA : CAMARA);
         } catch (ActivityNotFoundException | SecurityException e) {
-            Log.e("Aparcado", "No se pudo abrir " + paquete, e);
+            Log.e("Aparcado", "No se pudo abrir " + clave, e);
+            datos.camara(null); // para que la próxima vez vuelva a preguntar
             aviso(getString(R.string.sin_app));
         }
     }

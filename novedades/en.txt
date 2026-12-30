@@ -1,5 +1,5 @@
 # 1.10
-- Fixed: the Photo button did not work on phones without the original camera app. It now uses the one you have and, if it finds none, lets you choose an existing photo.
+- Fixed: the Photo button did not work on phones without the original camera app. You can now choose which camera to open, just once or always, or pick an existing photo.
 - The widget map loads faster, especially when you change the zoom.
 
 # 1.9
