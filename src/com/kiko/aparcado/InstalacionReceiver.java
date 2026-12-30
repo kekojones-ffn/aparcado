@@ -15,13 +15,20 @@ public class InstalacionReceiver extends BroadcastReceiver {
             Avisos.actualizada(c);
             return;
         }
+        int id = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0);
+        if (Actualizador.sesion != 0 && id != Actualizador.sesion) return; // de un intento anterior ya descartado
         int estado = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (estado == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirmar = i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
-            if (confirmar != null) c.startActivity(confirmar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } else if (estado != PackageInstaller.STATUS_SUCCESS && estado != PackageInstaller.STATUS_FAILURE_ABORTED) {
-            Log.e("Aparcado", "Instalación: " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
-            aviso(c, c.getString(R.string.fallo_instalar));
+            if (confirmar == null) return;
+            confirmar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Actualizador.confirmacion = confirmar; // si Android no deja abrirla ahora, se abre al volver a la app
+            c.startActivity(confirmar);
+        } else if (estado != PackageInstaller.STATUS_SUCCESS) {
+            Actualizador.confirmacion = null;
+            String motivo = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            Log.e("Aparcado", "Instalación: " + estado + " " + motivo);
+            aviso(c, c.getString(R.string.fallo_instalar) + " (" + estado + (motivo == null ? "" : ": " + motivo) + ")");
         }
     }
 

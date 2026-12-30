@@ -1,3 +1,8 @@
+# 1.10.2
+- The camera now opens just as it does from its icon, to stop some GCam versions from closing.
+- Updates: if Android does not get to show the confirmation, it appears when you return to the app. If installation fails, the reason is shown.
+- The "new version" message no longer covers the Download button.
+
 # 1.10.1
 - Fixed: some cameras, such as GCam, closed when taking a photo from Aparcado. They now open normally: take the photo, come back to Aparcado and choose it. The original stays in your gallery.
 - If you have several cameras, Android asks which one to use, just once or always.

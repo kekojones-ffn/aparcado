@@ -1,3 +1,8 @@
+# 1.10.2
+- La cámara se abre ahora igual que desde su icono, para evitar que algunas versiones de GCam se cierren.
+- Actualizaciones: si Android no llega a mostrar la confirmación, aparece al volver a la app. Si la instalación falla, se explica el motivo.
+- El mensaje «Hay una versión nueva» ya no tapa el botón Descargar.
+
 # 1.10.1
 - Corregido: algunas cámaras, como GCam, se cerraban al hacer una foto desde Aparcado. Ahora se abren de forma normal: haz la foto, vuelve a Aparcado y elígela. La original se queda en tu galería.
 - Si tienes varias cámaras, Android te pregunta con cuál abrir, solo una vez o siempre.

@@ -23,6 +23,21 @@ class Camaras {
         return camaras.size() <= 1;
     }
 
+    /**
+     * Igual que al tocar su icono, porque algunas GCam se cierran si se abren de otra forma. Si hay varias cámaras y
+     * ninguna fijada con «Siempre», muestra el menú del sistema.
+     */
+    static Intent abrir(Context c) {
+        PackageManager pm = c.getPackageManager();
+        Intent camara = new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        ResolveInfo r = pm.resolveActivity(camara, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY));
+        Intent icono = r == null ? null : pm.getLaunchIntentForPackage(r.activityInfo.packageName);
+        boolean esCamara = false; // el menú del sistema también tiene paquete
+        if (icono != null) for (ResolveInfo i : pm.queryIntentActivities(camara, PackageManager.ResolveInfoFlags.of(0)))
+            esCamara |= i.activityInfo.packageName.equals(r.activityInfo.packageName);
+        return esCamara ? icono.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED) : camara;
+    }
+
     static Intent pedirFoto() {
         Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, Foto.DESTINO)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);

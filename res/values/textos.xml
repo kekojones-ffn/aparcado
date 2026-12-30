@@ -132,4 +132,5 @@
     <string name="elegir_hecha">Choose an existing photo</string>
     <string name="hacer_foto">Take a photo</string>
     <string name="vuelve">Take the photo, then come back to Aparcado to choose it</string>
+    <string name="camara_cerrada">The camera closed right away. Take the photo from its icon and use “Choose an existing photo”</string>
 </resources>

@@ -34,6 +34,9 @@ class Actualizador {
     private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
     private static volatile boolean ocupado;
     private static boolean esperaPermiso;
+    static volatile int sesion; // la última instalación pedida
+    /** Ventana de confirmación de Android. Si llega con la app en segundo plano, Android no deja abrirla. */
+    static volatile Intent confirmacion;
 
     static boolean ocupado() { return ocupado; }
 
@@ -99,14 +102,27 @@ class Actualizador {
 
     /** Al volver de dar el permiso para instalar, sigue sin que haya que pulsar otra vez. */
     static void reanudar(Pantalla p) {
+        // Con un margen, para que antes llegue el resultado si se acaba de cancelar.
+        if (confirmacion != null) PRINCIPAL.postDelayed(() -> {
+            if (p.hasWindowFocus()) confirmar(p);
+        }, 800);
         if (!esperaPermiso) return;
         esperaPermiso = false;
         if (p.getPackageManager().canRequestPackageInstalls()) instalar(p, null);
     }
 
+    /** Abre la confirmación pendiente, una sola vez. */
+    private static boolean confirmar(Pantalla p) {
+        Intent i = confirmacion;
+        if (i == null) return false;
+        confirmacion = null;
+        p.abrir(i);
+        return true;
+    }
+
     /** Descarga e instala. Devuelve false si no ha empezado; «fin» se llama en el hilo principal al terminar. */
     static boolean instalar(Pantalla p, Runnable fin) {
-        if (!hayNueva(p) || ocupado) return false;
+        if (!hayNueva(p) || ocupado || confirmar(p)) return false;
         if (!p.getPackageManager().canRequestPackageInstalls()) {
             esperaPermiso = true;
             p.aviso(p.getString(R.string.permite_instalar));
@@ -138,7 +154,16 @@ class Actualizador {
         sp.setAppPackageName(c.getPackageName());
         // Se está actualizando a sí misma: Android puede instalar sin volver a preguntar.
         sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+        // Los intentos anteriores sin terminar estorbarían a este.
+        for (PackageInstaller.SessionInfo vieja : pi.getMySessions()) {
+            try {
+                pi.abandonSession(vieja.getSessionId());
+            } catch (RuntimeException e) {
+                Log.w("Aparcado", "No se pudo descartar una instalación anterior", e);
+            }
+        }
         int id = pi.createSession(sp);
+        sesion = id;
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream in = conectar(url); OutputStream out = s.openWrite("aparcado.apk", 0, -1)) {
                 copiar(in, out);

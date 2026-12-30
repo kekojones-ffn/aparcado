@@ -11,6 +11,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.InputFilter;
@@ -34,6 +35,7 @@ public class MainActivity extends Pantalla {
     private static final int CAMARA = 7, GALERIA = 8;
     private long fotoId; // sitio para el que está abierta la cámara
     private boolean alVolver, fuera; // esperando a volver de la cámara; la app ha dejado de verse
+    private long salida; // cuándo se abrió la cámara
     private long abierto; // sitio del historial con las acciones desplegadas
 
     @Override protected void onCreate(Bundle b) {
@@ -217,7 +219,8 @@ public class MainActivity extends Pantalla {
         fuera = false;
         try {
             if (alVolver) {
-                startActivity(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
+                salida = SystemClock.elapsedRealtime();
+                startActivity(Camaras.abrir(this));
                 aviso(getString(R.string.vuelve));
             } else {
                 startActivityForResult(Camaras.pedirFoto(), CAMARA);
@@ -247,7 +250,8 @@ public class MainActivity extends Pantalla {
         super.onResume();
         if (!alVolver || !fuera) return;
         alVolver = false;
-        elegirFoto();
+        if (SystemClock.elapsedRealtime() - salida < 2500) aviso(getString(R.string.camara_cerrada)); // no ha dado tiempo a hacer una foto
+        else elegirFoto();
     }
 
     @Override protected void onActivityResult(int codigo, int resultado, Intent i) {

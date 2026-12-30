@@ -57,7 +57,9 @@ public class AjustesActivity extends Pantalla {
         cabecera(v, R.drawable.ic_descarga, tema.icono3, "Aparcado " + Version.texto(Actualizador.instalada(this)),
                 nueva ? getString(R.string.disponible, Version.texto(datos.versionNueva())) : null);
         if (nueva) boton(v, R.drawable.ic_descarga, getString(R.string.descargar), true, () -> Actualizador.instalar(this, null));
-        else boton(v, R.drawable.ic_descarga, getString(R.string.buscar_ahora), false, () -> Actualizador.revisar(this, this::aviso));
+        else boton(v, R.drawable.ic_descarga, getString(R.string.buscar_ahora), false, () -> Actualizador.revisar(this, r -> {
+            if (!Actualizador.hayNueva(this)) aviso(r); // si la hay, ya aparece el botón y el mensaje lo taparía
+        }));
     }
 
     private void opcion(String clave, String nombre, String detalle, int color) {

@@ -132,4 +132,5 @@
     <string name="elegir_hecha">Elegir una foto ya hecha</string>
     <string name="hacer_foto">Hacer una foto</string>
     <string name="vuelve">Haz la foto y vuelve a Aparcado para elegirla</string>
+    <string name="camara_cerrada">La cámara se ha cerrado enseguida. Haz la foto desde su icono y usa «Elegir una foto ya hecha»</string>
 </resources>
