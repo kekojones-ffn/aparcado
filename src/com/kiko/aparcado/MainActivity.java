@@ -351,7 +351,7 @@ public class MainActivity extends Pantalla {
         else elegirFoto();
     }
 
-    /** La cámara puede tardar unos segundos en guardarla: se espera a que aparezca y deje de cambiar de tamaño. */
+    /** La cámara puede tardar en guardarla (las que revelan desde RAW, más de 20 s): se espera hasta 40 s a que aparezca y deje de cambiar de tamaño. */
     private void buscarFoto(long id) {
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
@@ -367,7 +367,7 @@ public class MainActivity extends Pantalla {
         new Thread(() -> {
             Camaras.Hallazgo anterior = null, foto = null;
             try {
-                for (int i = 0; i < 16 && foto == null && !fin.get(); i++) {
+                for (int i = 0; i < 80 && foto == null && !fin.get(); i++) {
                     if (i > 0) Thread.sleep(500);
                     Camaras.Hallazgo h = Camaras.reciente(app, inicio);
                     if (h != null && h.igual(anterior)) foto = h;
