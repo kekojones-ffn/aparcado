@@ -1,5 +1,5 @@
-# 1.12
-- Built-in camera: tap Photo, take it and choose "Use photo". No more switching to another app and back. It has a flashlight for dark garages and a button to choose an existing photo.
+# 1.12.1
+- Built-in camera: tap Photo, take it and choose "Use photo". No more switching to another app and back. It has auto flash, a steady light for dark garages and a button to choose an existing photo.
 - The app no longer asks for permission to see your photos, only to use the camera. Photos you take with it do not go through the gallery.
 - The update prompt no longer reappears while the update is installing.
 - The widget no longer shows a sample time for a moment after an update.

@@ -133,7 +133,9 @@
     <string name="con_navegador">Download with browser</string>
     <string name="repetir">Retake</string>
     <string name="usar_foto">Use photo</string>
-    <string name="linterna">Flashlight</string>
     <string name="sin_permiso_camara">No camera permission: choose an existing photo</string>
     <string name="fallo_camara">Could not use the camera. Choose an existing photo</string>
+    <string name="flash_auto">Auto flash</string>
+    <string name="flash_fijo">Light on</string>
+    <string name="flash_no">Flash off</string>
 </resources>

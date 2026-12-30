@@ -14,6 +14,8 @@ import android.hardware.camera2.CameraDevice;
 import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CaptureFailure;
 import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.CaptureResult;
+import android.hardware.camera2.TotalCaptureResult;
 import android.hardware.camera2.params.OutputConfiguration;
 import android.hardware.camera2.params.SessionConfiguration;
 import android.hardware.camera2.params.StreamConfigurationMap;
@@ -53,6 +55,7 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
     private LinearLayout mandos, decision;
     private View disparador;
     private ImageView linterna;
+    private TextView modo;
     private OrientationEventListener giro;
 
     private CameraDevice camara;
@@ -61,7 +64,13 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
     private Surface superficie;
     private int sensor; // grados que está girado el sensor
     private int grados; // cómo se sujeta el móvil
-    private boolean activa, abriendo, revisando, luz;
+    private boolean activa, abriendo, revisando;
+
+    private static final int AUTO = 0, FIJA = 1, SIN = 2;
+    private int flash = AUTO;
+    private Integer exposicion; // último CONTROL_AE_STATE
+    private int medicion; // midiendo con el flash antes de la foto: 0 no, 1 pedida, 2 en marcha
+    private final Runnable sinEsperar = this::tomar;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -93,6 +102,17 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         revision.setContentDescription(getString(R.string.foto));
         revision.setVisibility(View.GONE);
         encuadre.addView(revision);
+        modo = new TextView(this);
+        modo.setTextColor(0xFFFFFFFF);
+        modo.setTextSize(13);
+        modo.setPadding(dp(12), dp(6), dp(12), dp(6));
+        GradientDrawable m = new GradientDrawable();
+        m.setColor(0x80000000);
+        m.setCornerRadius(dp(16));
+        modo.setBackground(m);
+        FrameLayout.LayoutParams lm = new FrameLayout.LayoutParams(JUSTO, JUSTO, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lm.bottomMargin = dp(12);
+        encuadre.addView(modo, lm);
         marco.addView(encuadre, new FrameLayout.LayoutParams(LLENO, LLENO, Gravity.CENTER));
         col.addView(marco, new LinearLayout.LayoutParams(LLENO, 0, 1));
 
@@ -109,8 +129,9 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(76), dp(76));
         l.setMargins(dp(44), 0, dp(44), 0);
         mandos.addView(disparador, l);
-        linterna = redondo(R.drawable.ic_linterna, R.string.linterna, v -> { luz = !luz; pintarLinterna(); previsualizar(); });
+        linterna = redondo(R.drawable.ic_flash_auto, R.string.flash_auto, v -> { flash = (flash + 1) % 3; pintarFlash(); previsualizar(); });
         mandos.addView(linterna);
+        pintarFlash();
 
         decision = fila(pie);
         decision.addView(boton(R.string.repetir, 0x33FFFFFF, 0xFFFFFFFF, v -> repetir()), hueco());
@@ -166,7 +187,10 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
             CameraCharacteristics c = m.getCameraCharacteristics(id);
             StreamConfigurationMap mapa = c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
             sensor = c.get(CameraCharacteristics.SENSOR_ORIENTATION);
-            linterna.setVisibility(Boolean.TRUE.equals(c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE)) ? View.VISIBLE : View.INVISIBLE);
+            boolean hayFlash = Boolean.TRUE.equals(c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE));
+            if (!hayFlash) flash = SIN;
+            linterna.setVisibility(hayFlash ? View.VISIBLE : View.INVISIBLE);
+            modo.setVisibility(hayFlash ? View.VISIBLE : View.GONE);
             Size previa = elegir(mapa.getOutputSizes(SurfaceTexture.class), 1280);
             Size foto = elegir(mapa.getOutputSizes(android.graphics.ImageFormat.JPEG), 1920); // se guarda a 1280
             vista.getSurfaceTexture().setDefaultBufferSize(previa.getWidth(), previa.getHeight());
@@ -231,15 +255,16 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         CaptureRequest.Builder r = camara.createCaptureRequest(plantilla);
         r.addTarget(destino);
         r.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
-        // Linterna fija en vez de flash: en un garaje se ve lo que va a salir.
-        r.set(CaptureRequest.FLASH_MODE, luz ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF);
+        // En automático, el flash lo decide la exposición y se ignora FLASH_MODE.
+        r.set(CaptureRequest.CONTROL_AE_MODE, flash == AUTO ? CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH : CaptureRequest.CONTROL_AE_MODE_ON);
+        r.set(CaptureRequest.FLASH_MODE, flash == FIJA ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF);
         return r;
     }
 
     private void previsualizar() {
         if (sesion == null) return;
         try {
-            sesion.setRepeatingRequest(peticion(CameraDevice.TEMPLATE_PREVIEW, superficie).build(), null, null);
+            sesion.setRepeatingRequest(peticion(CameraDevice.TEMPLATE_PREVIEW, superficie).build(), medidor, null);
         } catch (CameraAccessException | RuntimeException e) {
             fallo(e);
         }
@@ -249,6 +274,33 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         if (sesion == null || !disparador.isEnabled()) return;
         disparador.setEnabled(false);
         disparador.setAlpha(0.4f);
+        if (flash != AUTO || exposicion == null || exposicion != CaptureResult.CONTROL_AE_STATE_FLASH_REQUIRED) { tomar(); return; }
+        // Con poca luz hay que medir antes con el flash; si no, la foto saldría quemada u oscura.
+        try {
+            CaptureRequest.Builder r = peticion(CameraDevice.TEMPLATE_PREVIEW, superficie);
+            r.set(CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER, CaptureRequest.CONTROL_AE_PRECAPTURE_TRIGGER_START);
+            medicion = 1;
+            sesion.capture(r.build(), medidor, null);
+            vista.postDelayed(sinEsperar, 2500);
+        } catch (CameraAccessException | RuntimeException e) {
+            fallo(e);
+        }
+    }
+
+    private final CameraCaptureSession.CaptureCallback medidor = new CameraCaptureSession.CaptureCallback() {
+        @Override public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest q, TotalCaptureResult r) {
+            if (s != sesion) return;
+            exposicion = r.get(CaptureResult.CONTROL_AE_STATE);
+            boolean midiendo = exposicion != null && exposicion == CaptureResult.CONTROL_AE_STATE_PRECAPTURE;
+            if (medicion == 1 && midiendo) medicion = 2;
+            else if (medicion == 2 && !midiendo) tomar();
+        }
+    };
+
+    private void tomar() {
+        vista.removeCallbacks(sinEsperar);
+        medicion = 0;
+        if (sesion == null) return;
         try {
             CaptureRequest.Builder r = peticion(CameraDevice.TEMPLATE_STILL_CAPTURE, lector.getSurface());
             r.set(CaptureRequest.JPEG_ORIENTATION, (sensor + grados) % 360);
@@ -292,6 +344,7 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
                 revision.setImageBitmap(foto);
                 revision.setVisibility(View.VISIBLE);
                 mandos.setVisibility(View.GONE);
+                modo.setVisibility(View.GONE);
                 decision.setVisibility(View.VISIBLE);
                 cerrar(); // apaga la cámara y la linterna mientras se decide
             });
@@ -310,6 +363,9 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
     }
 
     private void cerrar() {
+        vista.removeCallbacks(sinEsperar);
+        medicion = 0;
+        exposicion = null;
         sesion = null;
         if (camara != null) camara.close();
         camara = null;
@@ -360,10 +416,14 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         return i;
     }
 
-    private void pintarLinterna() {
-        linterna.setBackground(circulo(luz ? 0xFFFFFFFF : 0x33FFFFFF));
-        linterna.setColorFilter(luz ? 0xFF000000 : 0xFFFFFFFF);
-        linterna.setSelected(luz);
+    private void pintarFlash() {
+        boolean fija = flash == FIJA;
+        String t = getString(flash == AUTO ? R.string.flash_auto : fija ? R.string.flash_fijo : R.string.flash_no);
+        modo.setText(t);
+        linterna.setImageResource(flash == AUTO ? R.drawable.ic_flash_auto : fija ? R.drawable.ic_linterna : R.drawable.ic_flash_no);
+        linterna.setBackground(circulo(fija ? 0xFFFFFFFF : 0x33FFFFFF));
+        linterna.setColorFilter(fija ? 0xFF000000 : 0xFFFFFFFF);
+        linterna.setContentDescription(t);
     }
 
     private TextView boton(int texto, int fondo, int color, View.OnClickListener r) {

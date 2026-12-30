@@ -133,7 +133,9 @@
     <string name="con_navegador">Descargar con el navegador</string>
     <string name="repetir">Repetir</string>
     <string name="usar_foto">Usar foto</string>
-    <string name="linterna">Linterna</string>
     <string name="sin_permiso_camara">Sin permiso de cámara: elige una foto ya hecha</string>
     <string name="fallo_camara">No se ha podido usar la cámara. Elige una foto ya hecha</string>
+    <string name="flash_auto">Flash automático</string>
+    <string name="flash_fijo">Luz fija</string>
+    <string name="flash_no">Sin flash</string>
 </resources>
