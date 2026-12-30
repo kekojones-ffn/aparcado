@@ -1,3 +1,7 @@
+# 1.10.1
+- Fixed: some cameras, such as GCam, closed when taking a photo from Aparcado. They now open normally: take the photo, come back to Aparcado and choose it. The original stays in your gallery.
+- If you have several cameras, Android asks which one to use, just once or always.
+
 # 1.10
 - Fixed: the Photo button did not work on phones without the original camera app. You can now choose which camera to open, just once or always, or pick an existing photo.
 - The widget map loads faster, especially when you change the zoom.

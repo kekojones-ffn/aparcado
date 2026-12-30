@@ -44,15 +44,6 @@ public class AjustesActivity extends Pantalla {
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         }
 
-        String camara = datos.camara();
-        if (camara != null) {
-            seccion(getString(R.string.fotos));
-            LinearLayout fo = panel();
-            cabecera(fo, R.drawable.ic_foto, tema.icono2, Camaras.disponibles(this).getOrDefault(camara, camara),
-                    getString(R.string.camara_fija));
-            boton(fo, R.drawable.ic_foto, getString(R.string.camara_preguntar), false, () -> datos.camara(null));
-        }
-
         seccion(getString(R.string.privacidad));
         LinearLayout pr = panel();
         cabecera(pr, R.drawable.ic_escudo, tema.icono1, getString(R.string.privacidad_titulo), null);

@@ -1,3 +1,7 @@
+# 1.10.1
+- Corregido: algunas cámaras, como GCam, se cerraban al hacer una foto desde Aparcado. Ahora se abren de forma normal: haz la foto, vuelve a Aparcado y elígela. La original se queda en tu galería.
+- Si tienes varias cámaras, Android te pregunta con cuál abrir, solo una vez o siempre.
+
 # 1.10
 - Corregido: el botón Foto no funcionaba en móviles sin la cámara de fábrica. Ahora eliges con qué cámara abrirla, solo una vez o siempre, o una foto ya hecha.
 - El mapa del widget carga más rápido, sobre todo al cambiar el zoom.

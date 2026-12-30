@@ -45,7 +45,7 @@ Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
 
 **Qué se guarda.** De cada sitio: coordenadas, fecha y hora, precisión, si está confirmado y, si las añades, una nota y una foto. También el nombre y la dirección Bluetooth de tu radio y tus ajustes.
 
-**Dónde se guarda.** En el almacenamiento privado de la app, al que las demás apps no tienen acceso. Además, el historial, las notas, las fotos y los mapas se guardan cifrados (AES-256) con una clave protegida por Android Keystore, que no puede salir de tu móvil. Si alguien copia los archivos, no podrá leerlos sin ella. No van cifrados tus ajustes ni el nombre y la dirección Bluetooth de tu radio, y el nombre interno de las fotos y los mapas incluye la fecha del sitio. Nada se incluye en la copia de seguridad de Google. Las fotos no aparecen en la galería y se guardan sin metadatos.
+**Dónde se guarda.** En el almacenamiento privado de la app, al que las demás apps no tienen acceso. Además, el historial, las notas, las fotos y los mapas se guardan cifrados (AES-256) con una clave protegida por Android Keystore, que no puede salir de tu móvil. Si alguien copia los archivos, no podrá leerlos sin ella. No van cifrados tus ajustes ni el nombre y la dirección Bluetooth de tu radio, y el nombre interno de las fotos y los mapas incluye la fecha del sitio. Nada se incluye en la copia de seguridad de Google. La copia de la foto que guarda Aparcado no aparece en la galería y no lleva metadatos. Si usas una cámara que no es la de fábrica, o eliges una foto ya hecha, la original sigue en tu galería.
 
 **Si cambias de móvil**, el historial no se puede recuperar en el nuevo, aunque copies los datos, porque la clave se queda en el antiguo.
 
@@ -82,7 +82,7 @@ Aparcado has no server, accounts, ads or analytics.
 
 **What is stored.** For each spot: coordinates, date and time, accuracy, whether it is confirmed and, if you add them, a note and a photo. Also your car stereo's name and Bluetooth address, and your settings.
 
-**Where it is stored.** In the app's private storage, which other apps cannot access. In addition, the history, notes, photos and maps are stored encrypted (AES-256) with a key protected by Android Keystore, which cannot leave your phone. Anyone who copies the files cannot read them without it. Your settings and your car stereo's name and Bluetooth address are not encrypted, and the internal names of photos and maps include the date of the spot. Nothing is included in Google's backup. Photos do not appear in your gallery and are stored without metadata.
+**Where it is stored.** In the app's private storage, which other apps cannot access. In addition, the history, notes, photos and maps are stored encrypted (AES-256) with a key protected by Android Keystore, which cannot leave your phone. Anyone who copies the files cannot read them without it. Your settings and your car stereo's name and Bluetooth address are not encrypted, and the internal names of photos and maps include the date of the spot. Nothing is included in Google's backup. The copy of the photo that Aparcado keeps does not appear in your gallery and has no metadata. If you use a camera other than the preinstalled one, or choose an existing photo, the original stays in your gallery.
 
 **If you change phones**, the history cannot be recovered on the new one, even if you copy the data, because the key stays on the old one.
 

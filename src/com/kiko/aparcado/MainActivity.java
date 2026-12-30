@@ -33,6 +33,7 @@ public class MainActivity extends Pantalla {
     static final String FOTO = "com.kiko.aparcado.FOTO";
     private static final int CAMARA = 7, GALERIA = 8;
     private long fotoId; // sitio para el que está abierta la cámara
+    private boolean alVolver, fuera; // esperando a volver de la cámara; la app ha dejado de verse
     private long abierto; // sitio del historial con las acciones desplegadas
 
     @Override protected void onCreate(Bundle b) {
@@ -46,12 +47,14 @@ public class MainActivity extends Pantalla {
             atender(getIntent());
         } else {
             fotoId = b.getLong("foto");
+            alVolver = fuera = b.getBoolean("alVolver");
         }
     }
 
     @Override protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
         b.putLong("foto", fotoId);
+        b.putBoolean("alVolver", alVolver);
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -204,34 +207,47 @@ public class MainActivity extends Pantalla {
     private void hacerFoto(long id) {
         if (datos.buscar(id) == null) return;
         fotoId = id;
-        Foto.temporal(this).delete();
-        Map<String, String> apps = Camaras.disponibles(this);
-        String fija = datos.camara();
-        if (fija != null && apps.containsKey(fija)) {
-            abrirCamara(fija);
-            return;
-        }
-        String[] claves = apps.keySet().toArray(new String[0]);
-        int[] elegida = {0};
-        dialogo().setTitle(R.string.abrir_con)
-                .setSingleChoiceItems(apps.values().toArray(new String[0]), 0, (d, n) -> elegida[0] = n)
-                .setNegativeButton(R.string.una_vez, (d, w) -> abrirCamara(claves[elegida[0]]))
-                .setPositiveButton(R.string.siempre_boton, (d, w) -> {
-                    datos.camara(claves[elegida[0]]);
-                    abrirCamara(claves[elegida[0]]);
-                }).show();
+        dialogo().setItems(new String[]{getString(R.string.hacer_foto), getString(R.string.elegir_hecha)},
+                (d, n) -> { if (n == 0) abrirCamara(); else elegirFoto(); }).show();
     }
 
-    private void abrirCamara(String clave) {
-        boolean galeria = Camaras.GALERIA.equals(clave);
+    private void abrirCamara() {
+        Foto.temporal(this).delete();
+        alVolver = !Camaras.soloLaDeFabrica(this);
+        fuera = false;
         try {
-            startActivityForResult(galeria ? new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*")
-                    : Camaras.pedirFoto(clave), galeria ? GALERIA : CAMARA);
+            if (alVolver) {
+                startActivity(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA));
+                aviso(getString(R.string.vuelve));
+            } else {
+                startActivityForResult(Camaras.pedirFoto(), CAMARA);
+            }
         } catch (ActivityNotFoundException | SecurityException e) {
-            Log.e("Aparcado", "No se pudo abrir " + clave, e);
-            datos.camara(null); // para que la próxima vez vuelva a preguntar
+            Log.e("Aparcado", "No se pudo abrir la cámara", e);
+            alVolver = false;
             aviso(getString(R.string.sin_app));
         }
+    }
+
+    private void elegirFoto() {
+        try {
+            startActivityForResult(new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"), GALERIA);
+        } catch (ActivityNotFoundException e) {
+            aviso(getString(R.string.sin_app));
+        }
+    }
+
+    @Override protected void onStop() {
+        super.onStop();
+        fuera = true;
+    }
+
+    /** De vuelta de la cámara: se elige la foto recién hecha, que sale la primera. */
+    @Override protected void onResume() {
+        super.onResume();
+        if (!alVolver || !fuera) return;
+        alVolver = false;
+        elegirFoto();
     }
 
     @Override protected void onActivityResult(int codigo, int resultado, Intent i) {
