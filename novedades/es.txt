@@ -11,49 +11,53 @@
 - Menú para elegir otra app de cámara.
 
 # 1.11.1
-- Corregido: algunos móviles cancelaban la actualización y había que repetirla. Ahora se abre el instalador normal de Android, y también puedes descargarla con el navegador.
-
-# 1.11
-- La foto que haces se añade sola al volver de la cámara, sin pasar por la galería. Es opcional y necesita permiso para ver tus fotos.
+## Novedad
+- La foto que haces se añade sola al volver de la cámara, con permiso opcional para ver tus fotos.
+- Botón para descargar la actualización con el navegador.
+## Corregido
+- Algunos móviles cancelaban la actualización. Se abre el instalador normal de Android.
 
 # 1.10.3
-- Corregido: GCam se cerraba al elegirla en el menú de Android. Ahora el menú es de la propia app y abre cada cámara como desde su icono, una vez o siempre.
-- El mensaje de ayuda ya no tapa los botones del menú.
-
-# 1.10.2
-- La cámara se abre ahora igual que desde su icono, para evitar que algunas versiones de GCam se cierren.
-- Actualizaciones: si Android no llega a mostrar la confirmación, aparece al volver a la app. Si la instalación falla, se explica el motivo.
-- El mensaje «Hay una versión nueva» ya no tapa el botón Descargar.
-
-# 1.10.1
-- Corregido: algunas cámaras, como GCam, se cerraban al hacer una foto desde Aparcado. Ahora se abren de forma normal: haz la foto, vuelve a Aparcado y elígela. La original se queda en tu galería.
-- Si tienes varias cámaras, Android te pregunta con cuál abrir, solo una vez o siempre.
-
-# 1.10
-- Corregido: el botón Foto no funcionaba en móviles sin la cámara de fábrica. Ahora eliges con qué cámara abrirla, solo una vez o siempre, o una foto ya hecha.
+## Novedad
+- Menú para elegir la cámara, una vez o siempre, o una foto ya hecha.
 - El mapa del widget carga más rápido, sobre todo al cambiar el zoom.
+## Corregido
+- El botón Foto no funcionaba en móviles sin la cámara de fábrica.
+- GCam se cerraba al abrirla desde Aparcado.
+- Un mensaje tapaba el botón Descargar.
 
 # 1.9
-- El historial, las notas, las fotos y los mapas se guardan ahora cifrados. Lo que ya tenías se convierte solo. Si cambias de móvil, el historial no se podrá recuperar en el nuevo.
-- Las fotos ocupan menos, y entre todas no pasan de 50 MB. Al llegar al límite se borran las más antiguas, pero no el sitio ni su nota.
-- En Ajustes hay un apartado de Privacidad que resume qué se guarda y qué sale del móvil.
+## Novedad
+- El historial, las notas, las fotos y los mapas se guardan cifrados. Los datos anteriores se convierten solos. Si cambias de móvil, el historial no se puede recuperar en el nuevo.
+- Las fotos ocupan menos, con un máximo de 50 MB entre todas. Al llegar al límite se borran las más antiguas y se conservan el sitio y su nota.
+- Apartado de Privacidad en Ajustes: qué se guarda y qué sale del móvil.
 
 # 1.8
-- El widget de mapa tiene botones + y − para acercarlo o alejarlo, y recuerda el nivel que elijas.
-- Añade una nota o una foto a cada aparcamiento, por ejemplo «planta −2, plaza 45». También desde la notificación.
+## Novedad
+- Botones + y − en el widget de mapa para acercarlo o alejarlo. Recuerda el nivel que elijas.
+- Nota y foto en cada aparcamiento, por ejemplo «planta −2, plaza 45». También desde la notificación.
 - Comparte la ubicación del coche por la app que elijas.
 
 # 1.7
-- La app ya está en español y en inglés. Usa el idioma del móvil; si es otro, se muestra en inglés.
+## Novedad
+- App en español y en inglés, según el idioma del móvil. Con cualquier otro idioma se muestra en inglés.
 - Las fechas y las horas siguen el formato de tu móvil.
 
 # 1.6
-- Al abrir la app por primera vez después de actualizarla, una ventana te cuenta qué ha cambiado.
+## Novedad
+- Al abrir la app después de actualizarla, una ventana cuenta qué ha cambiado.
 
 # 1.5
-- Widget para la pantalla de inicio con dos modos: datos (hora y botones) o mapa.
+## Novedad
+- Widget para la pantalla de inicio con dos modos: datos (hora y botones) o mapa. Se elige al colocarlo y se cambia en Ajustes.
 - El mapa se carga al guardar un aparcamiento o al pulsar «Cargar mapa». Datos del mapa © colaboradores de OpenStreetMap.
-- Elige el modo al colocar el widget o cámbialo después en Ajustes.
 
 # 1.4
-- Desliza una ubicación del historial a la derecha para eliminarla. Si te equivocas, puedes deshacerlo durante unos segundos.
+## Novedad
+- Desliza una ubicación del historial a la derecha para eliminarla. Puedes deshacerlo durante unos segundos.
+
+# 1.3
+## Novedad
+- Primera versión pública.
+- Cinco temas y diseño nuevo.
+- Las actualizaciones se descargan e instalan desde la propia app.

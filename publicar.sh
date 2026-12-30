@@ -13,7 +13,7 @@ fi
 export GITHUB_TOKEN
 REPO=kekojones-ffn/aparcado
 TAG="v$(sed -n 's/^VERSION=//p' compilar.sh)"
-novedades() { awk -v t="# ${TAG#v}" '/^# /{d=($0==t);next} d&&NF{sub(/^## (Novedad|New)$/,"\n### 🟢 &");sub(/^## (Corregido|Fixed)$/,"\n### 🟡 &");sub(/^## (Eliminado|Removed)$/,"\n### 🔴 &");sub(/ ## /," ");print}' "novedades/$1.txt"; }
+novedades() { awk -v t="# ${TAG#v}" '/^# /{d=($0==t);next} d&&NF{sub(/^## (Novedad|New)$/,"\n### 🟢 &");sub(/^## (Corregido|Fixed)$/,"\n### 🟡 &");sub(/^## (Eliminado|Removed)$/,"\n### 🔴 &");sub(/ ## /," ");print}' "novedades/$1.txt" | sed '/./,$!d'; }
 EN=$(novedades en); ES=$(novedades es)
 [ -n "$EN" ] && [ -n "$ES" ] || { echo "Faltan las novedades de $TAG en inglés o en español"; exit 1; }
 NOTAS=$(printf '## English\n\n%s\n\n## Español\n\n%s\n' "$EN" "$ES")

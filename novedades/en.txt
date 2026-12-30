@@ -11,49 +11,53 @@
 - Menu to choose another camera app.
 
 # 1.11.1
-- Fixed: some phones canceled the update and it had to be repeated. The standard Android installer now opens instead, and you can also download it with your browser.
-
-# 1.11
-- The photo you take is added automatically when you come back from the camera, without going through the gallery. It is optional and needs permission to see your photos.
+## New
+- The photo you take is added automatically when you come back from the camera, with optional permission to see your photos.
+- A button to download the update with your browser.
+## Fixed
+- Some phones canceled the update. The standard Android installer opens instead.
 
 # 1.10.3
-- Fixed: GCam closed when chosen from the Android menu. The app now shows its own menu and opens each camera just as its icon does, once or always.
-- The help message no longer covers the menu buttons.
-
-# 1.10.2
-- The camera now opens just as it does from its icon, to stop some GCam versions from closing.
-- Updates: if Android does not get to show the confirmation, it appears when you return to the app. If installation fails, the reason is shown.
-- The "new version" message no longer covers the Download button.
-
-# 1.10.1
-- Fixed: some cameras, such as GCam, closed when taking a photo from Aparcado. They now open normally: take the photo, come back to Aparcado and choose it. The original stays in your gallery.
-- If you have several cameras, Android asks which one to use, just once or always.
-
-# 1.10
-- Fixed: the Photo button did not work on phones without the original camera app. You can now choose which camera to open, just once or always, or pick an existing photo.
+## New
+- A menu to choose the camera, just once or always, or an existing photo.
 - The widget map loads faster, especially when you change the zoom.
+## Fixed
+- The Photo button did not work on phones without the original camera app.
+- GCam closed when opened from Aparcado.
+- A message covered the Download button.
 
 # 1.9
-- Your history, notes, photos and maps are now stored encrypted. What you already had is converted automatically. If you change phones, the history cannot be recovered on the new one.
-- Photos take up less space, and together they never exceed 50 MB. At the limit the oldest ones are deleted, but not the spot or its note.
-- Settings now has a Privacy section that sums up what is stored and what leaves your phone.
+## New
+- Your history, notes, photos and maps are stored encrypted. Earlier data is converted automatically. If you change phones, the history cannot be recovered on the new one.
+- Photos take up less space, with a maximum of 50 MB in total. At the limit the oldest ones are deleted, and the spot and its note are kept.
+- A Privacy section in Settings: what is stored and what leaves your phone.
 
 # 1.8
-- The map widget now has + and − buttons to zoom in or out, and it remembers the level you choose.
-- Add a note or a photo to each parking spot, such as "level −2, space 45". You can do it from the notification too.
+## New
+- + and − buttons on the map widget to zoom in or out. It remembers the level you choose.
+- A note and a photo for each parking spot, such as "level −2, space 45". You can add them from the notification too.
 - Share your car's location through any app you choose.
 
 # 1.7
-- The app is now available in English and Spanish. It follows your phone's language, and uses English for any other.
+## New
+- App in English and Spanish, following your phone's language. Any other language uses English.
 - Dates and times follow your phone's format.
 
 # 1.6
-- The first time you open the app after an update, a window tells you what has changed.
+## New
+- When you open the app after an update, a window tells you what has changed.
 
 # 1.5
-- Home screen widget with two modes: details (time and buttons) or map.
-- The map loads when you save a parking spot, or when you tap "Load map". Map data © OpenStreetMap contributors.
-- Choose the mode when you add the widget, or change it later in Settings.
+## New
+- Home screen widget with two modes: details (time and buttons) or map. Choose it when you add the widget and change it in Settings.
+- The map loads when you save a parking spot or tap "Load map". Map data © OpenStreetMap contributors.
 
 # 1.4
-- Swipe a spot in the history to the right to delete it. If you make a mistake, you can undo it for a few seconds.
+## New
+- Swipe a spot in the history to the right to delete it. You can undo it for a few seconds.
+
+# 1.3
+## New
+- First public version.
+- Five themes and a new design.
+- Updates are downloaded and installed from the app itself.
