@@ -254,6 +254,16 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     }
 
     /** Al abrir la app por primera vez tras actualizarla. */
+    /** Verde, amarillo y rojo; más oscuros en los temas claros para que se lean. */
+    private int colorSeccion(String nombre) {
+        return switch (nombre) {
+            case "Novedad", "New" -> tema.oscuro ? 0xFF5EE08A : 0xFF137A3A;
+            case "Corregido", "Fixed" -> tema.oscuro ? 0xFFFFD54A : 0xFF7A5B00;
+            case "Eliminado", "Removed" -> tema.oscuro ? 0xFFFF8A80 : 0xFFB3261E;
+            default -> tema.texto2;
+        };
+    }
+
     void contarNovedades() {
         if (ventana != null && ventana.isShowing()) return;
         List<Novedades> l = Novedades.pendientes(this);
@@ -272,7 +282,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             if (l.size() > 1) texto(lista, getString(R.string.version_n, Version.texto(n.version)), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
             for (String cambio : n.cambios) {
                 if (cambio.startsWith("## ")) {
-                    TextView t = texto(lista, cambio.substring(3), 14, true, tema.texto2);
+                    TextView t = texto(lista, cambio.substring(3), 15, true, colorSeccion(cambio.substring(3)));
                     t.setPadding(0, dp(14), 0, 0);
                     t.setAccessibilityHeading(true);
                     continue;
