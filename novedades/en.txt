@@ -1,4 +1,4 @@
-# 1.12.3
+# 1.12
 ## New
 - Built-in camera: tap Photo, take it and choose "Use photo".
 - Auto flash: it measures the light and tells you before it fires. There is also a steady light for dark garages.
