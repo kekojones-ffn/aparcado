@@ -42,7 +42,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     private Dialog ventana;
     private FrameLayout raiz;
     private View barra;
-    private static int versionDescartada; // no insistir hasta que se vuelva a abrir la app
+    static int versionDescartada; // no insistir hasta que se vuelva a abrir la app
 
     abstract void pintar();
 

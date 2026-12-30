@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo que muestra Android un instante mientras carga el widget, por ejemplo tras actualizar. Sin datos de ejemplo. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+    android:background="@drawable/w_fondo" android:backgroundTint="#E617133A">
+    <ImageView android:layout_width="42dp" android:layout_height="42dp" android:padding="9dp"
+        android:src="@drawable/ic_auto" android:contentDescription="@null"
+        android:background="@drawable/w_icono" android:backgroundTint="#7650F5"/>
+</LinearLayout>

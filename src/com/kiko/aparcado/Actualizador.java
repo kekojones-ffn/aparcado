@@ -126,7 +126,10 @@ class Actualizador {
         new Thread(() -> {
             try {
                 descargar(c, url);
-                PRINCIPAL.post(Actualizador::abrirInstalador);
+                PRINCIPAL.post(() -> {
+                    Pantalla.versionDescartada = new Datos(c).versionNueva(); // que no se vuelva a ofrecer mientras se instala
+                    abrirInstalador();
+                });
             } catch (IOException | RuntimeException e) {
                 Log.e("Aparcado", "Fallo al actualizar", e);
                 PRINCIPAL.post(() -> Toast.makeText(c, R.string.fallo_descarga, Toast.LENGTH_LONG).show());

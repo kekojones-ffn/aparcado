@@ -1,3 +1,7 @@
+# 1.11.2
+- The update prompt no longer reappears while the update is installing.
+- The widget no longer shows a sample time for a moment after an update.
+
 # 1.11.1
 - Fixed: some phones canceled the update and it had to be repeated. The standard Android installer now opens instead, and you can also download it with your browser.
 

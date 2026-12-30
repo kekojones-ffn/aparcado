@@ -4,6 +4,6 @@
     android:minResizeWidth="110dp" android:minResizeHeight="110dp"
     android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_datos" android:previewLayout="@layout/widget_datos"
+    android:initialLayout="@layout/widget_cargando" android:previewLayout="@layout/widget_datos"
     android:description="@string/widget_descripcion"
     android:configure="com.kiko.aparcado.WidgetActivity" android:widgetFeatures="reconfigurable"/>

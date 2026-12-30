@@ -1,3 +1,7 @@
+# 1.11.2
+- El aviso de actualización ya no vuelve a salir mientras se está instalando.
+- El widget ya no muestra un momento una hora de ejemplo después de actualizar.
+
 # 1.11.1
 - Corregido: algunos móviles cancelaban la actualización y había que repetirla. Ahora se abre el instalador normal de Android, y también puedes descargarla con el navegador.
 
