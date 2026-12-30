@@ -138,4 +138,5 @@
     <string name="flash_auto">Auto flash</string>
     <string name="flash_fijo">Light on</string>
     <string name="flash_no">Flash off</string>
+    <string name="flash_saltara">Low light: flash will fire</string>
 </resources>

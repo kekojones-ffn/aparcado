@@ -68,7 +68,12 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
 
     private static final int AUTO = 0, FIJA = 1, SIN = 2;
     private int flash = AUTO;
-    private Integer exposicion; // último CONTROL_AE_STATE
+    /**
+     * ISO × segundos con que la cámara compensa la falta de luz. 40 equivale a unos 20 lux: una habitación en penumbra.
+     * No basta con CONTROL_AE_STATE_FLASH_REQUIRED, porque hay móviles que apenas lo indican.
+     */
+    private static final double OSCURO = 40, CLARO = 28; // dos límites, para que el aviso no parpadee
+    private boolean oscuro, disparando;
     private int medicion; // midiendo con el flash antes de la foto: 0 no, 1 pedida, 2 en marcha
     private final Runnable sinEsperar = this::tomar;
 
@@ -255,8 +260,9 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         CaptureRequest.Builder r = camara.createCaptureRequest(plantilla);
         r.addTarget(destino);
         r.set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE);
-        // En automático, el flash lo decide la exposición y se ignora FLASH_MODE.
-        r.set(CaptureRequest.CONTROL_AE_MODE, flash == AUTO ? CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH : CaptureRequest.CONTROL_AE_MODE_ON);
+        // En automático, el flash va con la exposición y se ignora FLASH_MODE.
+        r.set(CaptureRequest.CONTROL_AE_MODE, flash != AUTO ? CaptureRequest.CONTROL_AE_MODE_ON
+                : disparando && oscuro ? CaptureRequest.CONTROL_AE_MODE_ON_ALWAYS_FLASH : CaptureRequest.CONTROL_AE_MODE_ON_AUTO_FLASH);
         r.set(CaptureRequest.FLASH_MODE, flash == FIJA ? CaptureRequest.FLASH_MODE_TORCH : CaptureRequest.FLASH_MODE_OFF);
         return r;
     }
@@ -274,7 +280,8 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
         if (sesion == null || !disparador.isEnabled()) return;
         disparador.setEnabled(false);
         disparador.setAlpha(0.4f);
-        if (flash != AUTO || exposicion == null || exposicion != CaptureResult.CONTROL_AE_STATE_FLASH_REQUIRED) { tomar(); return; }
+        disparando = true; // desde aquí «oscuro» no cambia, aunque el flash ilumine la escena
+        if (flash != AUTO || !oscuro) { tomar(); return; }
         // Con poca luz hay que medir antes con el flash; si no, la foto saldría quemada u oscura.
         try {
             CaptureRequest.Builder r = peticion(CameraDevice.TEMPLATE_PREVIEW, superficie);
@@ -290,12 +297,23 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
     private final CameraCaptureSession.CaptureCallback medidor = new CameraCaptureSession.CaptureCallback() {
         @Override public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest q, TotalCaptureResult r) {
             if (s != sesion) return;
-            exposicion = r.get(CaptureResult.CONTROL_AE_STATE);
-            boolean midiendo = exposicion != null && exposicion == CaptureResult.CONTROL_AE_STATE_PRECAPTURE;
+            Integer ae = r.get(CaptureResult.CONTROL_AE_STATE);
+            if (!disparando) medirLuz(ae, r);
+            boolean midiendo = ae != null && ae == CaptureResult.CONTROL_AE_STATE_PRECAPTURE;
             if (medicion == 1 && midiendo) medicion = 2;
             else if (medicion == 2 && !midiendo) tomar();
         }
     };
+
+    private void medirLuz(Integer ae, TotalCaptureResult r) {
+        Integer iso = r.get(CaptureResult.SENSOR_SENSITIVITY), extra = r.get(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST);
+        Long ns = r.get(CaptureResult.SENSOR_EXPOSURE_TIME);
+        double falta = iso == null || ns == null ? 0 : iso * (extra == null ? 1 : extra / 100.0) * ns / 1e9;
+        boolean o = ae != null && ae == CaptureResult.CONTROL_AE_STATE_FLASH_REQUIRED || falta >= (oscuro ? CLARO : OSCURO);
+        if (o == oscuro) return;
+        oscuro = o;
+        pintarFlash();
+    }
 
     private void tomar() {
         vista.removeCallbacks(sinEsperar);
@@ -316,6 +334,7 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
     }
 
     private void listo() {
+        disparando = false;
         disparador.setEnabled(true);
         disparador.setAlpha(1);
     }
@@ -365,7 +384,8 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
     private void cerrar() {
         vista.removeCallbacks(sinEsperar);
         medicion = 0;
-        exposicion = null;
+        oscuro = false;
+        pintarFlash();
         sesion = null;
         if (camara != null) camara.close();
         camara = null;
@@ -418,7 +438,7 @@ public class CamaraActivity extends Activity implements TextureView.SurfaceTextu
 
     private void pintarFlash() {
         boolean fija = flash == FIJA;
-        String t = getString(flash == AUTO ? R.string.flash_auto : fija ? R.string.flash_fijo : R.string.flash_no);
+        String t = getString(flash == AUTO ? oscuro ? R.string.flash_saltara : R.string.flash_auto : fija ? R.string.flash_fijo : R.string.flash_no);
         modo.setText(t);
         linterna.setImageResource(flash == AUTO ? R.drawable.ic_flash_auto : fija ? R.drawable.ic_linterna : R.drawable.ic_flash_no);
         linterna.setBackground(circulo(fija ? 0xFFFFFFFF : 0x33FFFFFF));

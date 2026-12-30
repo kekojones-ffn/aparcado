@@ -138,4 +138,5 @@
     <string name="flash_auto">Flash automático</string>
     <string name="flash_fijo">Luz fija</string>
     <string name="flash_no">Sin flash</string>
+    <string name="flash_saltara">Poca luz: saltará el flash</string>
 </resources>
