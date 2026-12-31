@@ -13,7 +13,7 @@
     <string name="elegir_coche">Elegir mi coche</string>
     <string name="cambiar_coche">Cambiar de coche</string>
     <string name="probar">Probar la pregunta</string>
-    <string name="probar_aviso">La pregunta llegará en 10 a 45 segundos</string>
+    <string name="probar_aviso">La pregunta llegará en unos 10 segundos</string>
     <string name="widget_como">Mantén pulsada la pantalla de inicio, entra en Widgets y busca Aparcado.</string>
     <string name="tu_widget">Tu widget</string>
     <string name="mapa">Mapa</string>
@@ -25,7 +25,6 @@
     <string name="canal_estado">Coche aparcado y búsqueda</string>
     <string name="canal_version">Versiones nuevas</string>
     <string name="guardando">Guardando dónde está el coche…</string>
-    <string name="guardando_detalle">Espero por si solo ha sido un corte</string>
     <string name="pregunta">¿Guardar dónde has aparcado?</string>
     <string name="guardar">Guardar</string>
     <string name="descartar">Descartar</string>

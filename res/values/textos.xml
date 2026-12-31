@@ -13,7 +13,7 @@
     <string name="elegir_coche">Choose my car</string>
     <string name="cambiar_coche">Change car</string>
     <string name="probar">Test the question</string>
-    <string name="probar_aviso">The question will arrive in 10 to 45 seconds</string>
+    <string name="probar_aviso">The question will arrive in about 10 seconds</string>
     <string name="widget_como">Touch and hold the home screen, open Widgets and look for Aparcado.</string>
     <string name="tu_widget">Your widget</string>
     <string name="mapa">Map</string>
@@ -25,7 +25,6 @@
     <string name="canal_estado">Parked car and location search</string>
     <string name="canal_version">New versions</string>
     <string name="guardando">Saving where your car is…</string>
-    <string name="guardando_detalle">Waiting in case it was a brief disconnection</string>
     <string name="pregunta">Save where you parked?</string>
     <string name="guardar">Save</string>
     <string name="descartar">Discard</string>

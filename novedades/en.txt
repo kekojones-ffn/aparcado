@@ -1,3 +1,7 @@
+# 1.12.2
+## Fixed
+- campana | One notification when you park | It arrives when it is time to choose whether to save the spot.
+
 # 1.12.1
 ## Fixed
 - campana | What's new window | Changes appear on cards, grouped in sections that open and close when you tap them.

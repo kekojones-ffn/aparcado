@@ -17,7 +17,7 @@ public class CocheReceiver extends BroadcastReceiver {
         if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction())) {
             new Datos(c).conectado(true);
             RevisionJob.programar(c);
-            UbicacionService.cancelar();
+            UbicacionService.cancelar(c);
             Avisos.quitar(c);
         } else if (BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(i.getAction())) {
             new Datos(c).conectado(false);

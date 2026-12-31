@@ -42,9 +42,10 @@ class Avisos {
                 new Intent(c, RespuestaReceiver.class).setAction(accion).putExtra("id", id), FIJO);
     }
 
+    /** Android la exige, pero no la enseña si el servicio acaba en menos de 10 s. */
     static Notification buscando(Context c) {
-        return base(c, "estado", c.getString(R.string.guardando), c.getString(R.string.guardando_detalle))
-                .setOngoing(true).build();
+        return base(c, "estado", c.getString(R.string.guardando), null).setOngoing(true)
+                .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED).build();
     }
 
     static void preguntar(Context c, Sitio s) {

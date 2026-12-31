@@ -1,3 +1,7 @@
+# 1.12.2
+## Corregido
+- campana | Un solo aviso al aparcar | La notificación llega cuando toca elegir si guardar el sitio.
+
 # 1.12.1
 ## Corregido
 - campana | Ventana de novedades | Los cambios salen en tarjetas, agrupados en secciones que se abren y se cierran al tocarlas.
