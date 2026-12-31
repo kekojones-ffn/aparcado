@@ -65,6 +65,8 @@
     <string name="deshacer">Undo</string>
     <string name="novedades">What’s new</string>
     <string name="entendido">Got it</string>
+    <string name="abierta">Expanded</string>
+    <string name="cerrada">Collapsed</string>
     <string name="hay_actualizacion">Update available</string>
     <string name="descargando">Downloading…</string>
     <string name="sin_app">No app can open this</string>

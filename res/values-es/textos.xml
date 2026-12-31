@@ -65,6 +65,8 @@
     <string name="deshacer">Deshacer</string>
     <string name="novedades">Novedades</string>
     <string name="entendido">Entendido</string>
+    <string name="abierta">Abierta</string>
+    <string name="cerrada">Cerrada</string>
     <string name="hay_actualizacion">Hay una actualización</string>
     <string name="descargando">Descargando…</string>
     <string name="sin_app">No hay ninguna app para abrirlo</string>

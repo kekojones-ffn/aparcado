@@ -1,14 +1,19 @@
+# 1.13
+## Novedad
+- campana | Novedades más claras | Cada cambio va en su tarjeta, por secciones que se abren y se cierran al tocarlas.
+- escudo | Privacidad en tu idioma | El enlace de Ajustes abre la página en español o en inglés.
+
 # 1.12
 ## Novedad
-- Cámara propia: pulsa Foto, haz la foto y elige «Usar foto».
-- Flash automático: mide la luz y avisa antes de disparar. También tiene luz fija para garajes oscuros.
-- Botón en la cámara para elegir una foto de la galería.
+- foto | Cámara propia | Pulsa Foto, haz la foto y elige «Usar foto».
+- flash_auto | Flash automático | Mide la luz y avisa antes de disparar. También tiene luz fija para garajes oscuros.
+- galeria | Fotos de la galería | Un botón en la cámara para elegir una foto ya hecha.
 ## Corregido
-- El aviso de actualización se repetía durante la instalación.
-- El widget mostraba un momento una hora de ejemplo después de actualizar.
+- descarga | Aviso de actualización | Se repetía durante la instalación.
+- reloj | Hora del widget | Mostraba un momento una hora de ejemplo después de actualizar.
 ## Eliminado
-- Permiso para ver tus fotos.
-- Menú para elegir otra app de cámara.
+- escudo | Permiso para ver tus fotos | La cámara de Aparcado no lo necesita.
+- foto | Menú de cámaras | Servía para elegir otra app de cámara.
 
 # 1.11.1
 ## Novedad

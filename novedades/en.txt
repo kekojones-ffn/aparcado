@@ -1,14 +1,19 @@
+# 1.13
+## New
+- campana | Clearer release notes | Each change has its own card, in sections that open and close when you tap them.
+- escudo | Privacy in your language | The link in Settings opens the page in English or Spanish.
+
 # 1.12
 ## New
-- Built-in camera: tap Photo, take it and choose "Use photo".
-- Auto flash: it measures the light and tells you before it fires. There is also a steady light for dark garages.
-- A button in the camera to choose a photo from your gallery.
+- foto | Built-in camera | Tap Photo, take it and choose "Use photo".
+- flash_auto | Auto flash | It measures the light and tells you before it fires. There is also a steady light for dark garages.
+- galeria | Photos from your gallery | A button in the camera to choose a photo you already have.
 ## Fixed
-- The update prompt reappeared during installation.
-- The widget showed a sample time for a moment after an update.
+- descarga | Update prompt | It reappeared during installation.
+- reloj | Widget time | It showed a sample time for a moment after an update.
 ## Removed
-- Permission to see your photos.
-- Menu to choose another camera app.
+- escudo | Permission to see your photos | Aparcado's camera does not need it.
+- foto | Camera menu | It was for choosing another camera app.
 
 # 1.11.1
 ## New

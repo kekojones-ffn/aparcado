@@ -253,7 +253,6 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         barra = null;
     }
 
-    /** Al abrir la app por primera vez tras actualizarla. */
     /** Verde, amarillo y rojo; más oscuros en los temas claros para que se lean. */
     private int colorSeccion(String nombre) {
         return switch (nombre) {
@@ -264,6 +263,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         };
     }
 
+    /** Al abrir la app por primera vez tras actualizarla. */
     void contarNovedades() {
         if (ventana != null && ventana.isShowing()) return;
         List<Novedades> l = Novedades.pendientes(this);
@@ -280,21 +280,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
         for (Novedades n : l) {
             if (l.size() > 1) texto(lista, getString(R.string.version_n, Version.texto(n.version)), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
-            for (String cambio : n.cambios) {
-                if (cambio.startsWith("## ")) {
-                    TextView t = texto(lista, cambio.substring(3), 15, true, colorSeccion(cambio.substring(3)));
-                    t.setPadding(0, dp(14), 0, 0);
-                    t.setAccessibilityHeading(true);
-                    continue;
-                }
-                LinearLayout f = fila(lista, 10);
-                f.setGravity(Gravity.TOP);
-                f.addView(imagen(R.drawable.ic_ok, tema.texto2, 20, 1));
-                LinearLayout col = new LinearLayout(this);
-                col.setPadding(dp(10), 0, 0, 0);
-                f.addView(col, margen(0, 1, 0));
-                texto(col, cambio, 15, false, tema.texto);
-            }
+            for (Novedades.Seccion x : n.secciones) grupo(lista, x, n == l.get(0) && x == n.secciones.get(0));
         }
         int version = Actualizador.instalada(this);
         boton(p, R.drawable.ic_ok, getString(R.string.entendido), true, () -> {
@@ -302,6 +288,57 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             datos.versionVista(version);
         });
         flotar(p).setOnCancelListener(x -> datos.versionVista(version));
+    }
+
+    /** Sección plegable de las novedades: título con el número de cambios y una tarjeta por cambio. */
+    private void grupo(LinearLayout en, Novedades.Seccion s, boolean abierta) {
+        int color = colorSeccion(s.nombre()), suave = color & 0x00FFFFFF | 0x26000000;
+        LinearLayout f = fila(en, 6);
+        f.setMinimumHeight(dp(48));
+        f.setPadding(dp(8), 0, dp(8), 0);
+        f.setBackground(forma(0, 0, 14));
+        texto(f, s.nombre(), 16, true, color).setLayoutParams(new LinearLayout.LayoutParams(JUSTO, JUSTO));
+        TextView numero = texto(f, String.valueOf(s.cambios().size()), 13, true, color);
+        numero.setBackground(forma(suave, 0, 12));
+        numero.setPadding(dp(10), dp(2), dp(10), dp(2));
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(JUSTO, JUSTO);
+        l.setMarginStart(dp(10));
+        numero.setLayoutParams(l);
+        f.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1)); // empuja la flecha a la derecha
+        ImageView flecha = imagen(R.drawable.ic_flecha, tema.texto2, 24, 0);
+        f.addView(flecha);
+        f.setAccessibilityHeading(true);
+
+        LinearLayout tarjetas = new LinearLayout(this);
+        tarjetas.setOrientation(LinearLayout.VERTICAL);
+        en.addView(tarjetas, margen(LLENO, 0, 0));
+        for (Novedades.Cambio c : s.cambios()) {
+            LinearLayout t = fila(tarjetas, 8);
+            t.setGravity(Gravity.TOP);
+            t.setPadding(dp(12), dp(12), dp(12), dp(12));
+            t.setBackground(forma(tema.cristal, tema.borde, 20));
+            int icono = getResources().getIdentifier("ic_" + c.icono(), "drawable", getPackageName());
+            ImageView i = imagen(icono == 0 ? R.drawable.ic_ok : icono, color, 42, 10);
+            i.setBackground(forma(suave, 0, 14));
+            t.addView(i);
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setPadding(dp(12), 0, 0, 0);
+            t.addView(col, new LinearLayout.LayoutParams(0, JUSTO, 1));
+            if (!c.titulo().isEmpty()) texto(col, c.titulo(), 15.5f, true, tema.texto);
+            if (!c.detalle().isEmpty()) texto(col, c.detalle(), 14, false, c.titulo().isEmpty() ? tema.texto : tema.texto2);
+        }
+        Runnable pintar = () -> {
+            boolean ver = tarjetas.getVisibility() == View.VISIBLE;
+            flecha.setRotation(ver ? 180 : 0);
+            f.setStateDescription(getString(ver ? R.string.abierta : R.string.cerrada));
+        };
+        tarjetas.setVisibility(abierta ? View.VISIBLE : View.GONE);
+        pintar.run();
+        f.setOnClickListener(v -> {
+            tarjetas.setVisibility(tarjetas.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            pintar.run();
+        });
     }
 
     Dialog flotar(View contenido) {

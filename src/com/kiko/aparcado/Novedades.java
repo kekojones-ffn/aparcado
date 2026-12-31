@@ -12,11 +12,14 @@ import java.util.List;
 
 /**
  * Lee novedades/es.txt o en.txt: apartados «# 1.N» o «# 1.N.C», del más nuevo al más antiguo, con
- * secciones «## Novedad» y líneas «- cambio».
+ * secciones «## Novedad» y líneas «- icono | Título | detalle», o «- detalle» en las antiguas.
  */
 class Novedades {
+    record Cambio(String icono, String titulo, String detalle) {}
+    record Seccion(String nombre, List<Cambio> cambios) {}
+
     final int version;
-    final List<String> cambios = new ArrayList<>(); // las secciones conservan el «## »
+    final List<Seccion> secciones = new ArrayList<>();
 
     private Novedades(int version) { this.version = version; }
 
@@ -41,9 +44,11 @@ class Novedades {
                     n = new Novedades(Version.leer(l.substring(2).trim()));
                     if (n.version > vista && n.version <= actual) r.add(n);
                 } else if (l.startsWith("- ") && n != null) {
-                    n.cambios.add(l.substring(2));
+                    String[] p = l.substring(2).split(" \\| ", 3);
+                    n.secciones.get(n.secciones.size() - 1).cambios().add(
+                            p.length == 3 ? new Cambio(p[0], p[1], p[2]) : new Cambio("ok", "", l.substring(2)));
                 } else if (l.startsWith("## ") && n != null) {
-                    n.cambios.add(l);
+                    n.secciones.add(new Seccion(l.substring(3), new ArrayList<>()));
                 }
             }
         } catch (IOException e) {
