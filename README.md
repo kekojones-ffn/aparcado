@@ -26,7 +26,7 @@
 ## How it works
 
 1. **You park and walk away.** Your phone disconnects from the car's Bluetooth.
-2. **Aparcado asks.** It finds the location, waits a couple of minutes in case it was a brief disconnection, and sends you a notification.
+2. **Aparcado asks.** It finds the location and sends you a notification in about 10 seconds. If it was just a brief disconnection, it goes away when the car reconnects.
 3. **You tap “Save”.** When you return, “Directions” takes you to the car.
 
 It only reacts to the stereo you choose. **In someone else's car it does nothing.**

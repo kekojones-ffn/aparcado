@@ -1,3 +1,7 @@
+# 1.12.3
+## Corregido
+- reloj | Pregunta más rápida | Llega en unos 10 segundos. Si el coche se vuelve a conectar, desaparece sola.
+
 # 1.12.2
 ## Corregido
 - campana | Un solo aviso al aparcar | La notificación llega cuando toca elegir si guardar el sitio.

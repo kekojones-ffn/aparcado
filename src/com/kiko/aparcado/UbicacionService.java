@@ -1,8 +1,6 @@
 package com.kiko.aparcado;
 
 import android.Manifest;
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -18,11 +16,11 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
-/** Toma la ubicación en cuanto se apaga la radio y deja una alarma que pregunta si el coche no vuelve. */
+/** Toma la ubicación en cuanto se apaga la radio y pregunta si guardarla. */
 public class UbicacionService extends Service implements LocationListener {
     static final int AUTO = 0, PRUEBA = 1, MANUAL = 2;
     // Android enseña la notificación del servicio si dura más de 10 s.
-    private static final long BUSQUEDA_MS = 9_000, ESPERA_MS = 120_000, ESPERA_PRUEBA_MS = 10_000;
+    private static final long BUSQUEDA_MS = 9_000, CORTE_MS = 120_000;
     private static final long MAX_ANTIGUA_MS = 15 * 60_000;
     private static final String[] FUENTES = {LocationManager.FUSED_PROVIDER,
             LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER};
@@ -52,7 +50,7 @@ public class UbicacionService extends Service implements LocationListener {
     /** El coche ha vuelto a conectarse: era un corte, o ya te has ido. */
     static void cancelar(Context c) {
         if (activo != null) activo.cerrar();
-        olvidarEspera(c);
+        olvidarReciente(c);
     }
 
     @Override public int onStartCommand(Intent i, int flags, int startId) {
@@ -64,9 +62,9 @@ public class UbicacionService extends Service implements LocationListener {
             stopSelf();
             return START_NOT_STICKY;
         }
-        // Un segundo corte antes de preguntar sustituye al primero.
+        // Un segundo corte seguido sustituye al primero.
         if (activo != null) limpiar();
-        olvidarEspera(this);
+        olvidarReciente(this);
         activo = this;
         modo = i.getIntExtra("modo", AUTO);
         id = System.currentTimeMillis();
@@ -111,10 +109,9 @@ public class UbicacionService extends Service implements LocationListener {
         if (mejor != null) {
             sitio = new Sitio(id, mejor.getLatitude(), mejor.getLongitude(),
                     Math.round(mejor.getAccuracy()), antigua, modo == MANUAL);
-            new Datos(this).anadir(sitio); // ya, por si el sistema mata la app durante la espera
+            new Datos(this).anadir(sitio);
         }
-        if (modo == MANUAL) avisar(this, id, sitio != null);
-        else esperar(inicio + (modo == AUTO ? ESPERA_MS : ESPERA_PRUEBA_MS));
+        preguntar();
         cerrar();
         Widget.actualizar(this);
     }
@@ -132,49 +129,17 @@ public class UbicacionService extends Service implements LocationListener {
         return r;
     }
 
-    /** Una alarma y no el servicio: así no hace falta tener una notificación puesta durante la espera. */
-    private void esperar(long hasta) {
-        new Datos(this).enEspera(id);
-        AlarmManager am = getSystemService(AlarmManager.class);
-        PendingIntent pi = alarma(this, id, sitio != null);
-        // Puntual si la app está excluida del ahorro de batería, que es lo que pide al configurarla.
-        if (am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, hasta, pi);
-        else am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, hasta, pi);
+    private void preguntar() {
+        if (sitio == null) Avisos.fallo(this, getString(R.string.sin_senal));
+        else if (sitio.confirmado) Avisos.aparcado(this, sitio);
+        else Avisos.preguntar(this, sitio);
     }
 
-    private static PendingIntent alarma(Context c, long id, boolean encontrado) {
-        return PendingIntent.getBroadcast(c, 0, new Intent(c, RespuestaReceiver.class)
-                .setAction(RespuestaReceiver.PREGUNTAR).putExtra("id", id).putExtra("encontrado", encontrado),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
-    /** Ha pasado la espera sin que vuelva el coche. */
-    static void finEspera(Context c, long id, boolean encontrado) {
+    /** Si el coche vuelve enseguida era un corte: el sitio sin responder sobra. Pasado ese rato se conserva «sin confirmar». */
+    private static void olvidarReciente(Context c) {
         Datos datos = new Datos(c);
-        if (datos.enEspera() != id) return; // cancelada o sustituida por otra
-        datos.enEspera(0);
-        avisar(c, id, encontrado);
-    }
-
-    private static void avisar(Context c, long id, boolean encontrado) {
-        if (!encontrado) Avisos.fallo(c, c.getString(R.string.sin_senal));
-        else {
-            // Puede haberse confirmado o borrado desde la app durante la espera.
-            Sitio actual = new Datos(c).buscar(id);
-            if (actual != null && actual.confirmado) Avisos.aparcado(c, actual);
-            else if (actual != null) Avisos.preguntar(c, actual);
-        }
-        Widget.actualizar(c);
-    }
-
-    private static void olvidarEspera(Context c) {
-        Datos datos = new Datos(c);
-        long id = datos.enEspera();
-        if (id == 0) return;
-        c.getSystemService(AlarmManager.class).cancel(alarma(c, id, true));
-        datos.enEspera(0);
-        Sitio s = datos.buscar(id);
-        if (s != null && !s.confirmado) datos.borrar(id);
+        for (Sitio s : datos.sitios())
+            if (!s.confirmado && System.currentTimeMillis() - s.id < CORTE_MS) datos.borrar(s.id);
     }
 
     private void limpiar() {

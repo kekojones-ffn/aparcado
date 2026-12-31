@@ -1,3 +1,7 @@
+# 1.12.3
+## Fixed
+- reloj | Faster question | It arrives in about 10 seconds. If the car reconnects, it goes away by itself.
+
 # 1.12.2
 ## Fixed
 - campana | One notification when you park | It arrives when it is time to choose whether to save the spot.

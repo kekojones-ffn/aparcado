@@ -39,10 +39,6 @@ class Datos {
     void zoom(int nivel) { prefs.edit().putInt("zoom", nivel).commit(); }
     void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
-    /** Aparcamiento por el que se preguntará si el coche no vuelve a conectarse. 0 si no hay. */
-    long enEspera() { return prefs.getLong("espera", 0); }
-    void enEspera(long id) { prefs.edit().putLong("espera", id).commit(); }
-
     int versionNueva() { return Version.antigua(prefs.getInt("version", 0)); }
     String urlNueva() { return prefs.getString("url", null); }
     int versionVista() { return Version.antigua(prefs.getInt("vista", 0)); }

@@ -7,14 +7,10 @@ import android.content.Intent;
 import android.os.Bundle;
 
 public class RespuestaReceiver extends BroadcastReceiver {
-    static final String GUARDAR = "guardar", DESCARTAR = "descartar", NOTA = "nota", PREGUNTAR = "preguntar";
+    static final String GUARDAR = "guardar", DESCARTAR = "descartar", NOTA = "nota";
 
     @Override public void onReceive(Context c, Intent i) {
         long id = i.getLongExtra("id", 0);
-        if (PREGUNTAR.equals(i.getAction())) {
-            UbicacionService.finEspera(c, id, i.getBooleanExtra("encontrado", false));
-            return;
-        }
         if (NOTA.equals(i.getAction())) {
             Bundle b = RemoteInput.getResultsFromIntent(i);
             CharSequence t = b == null ? null : b.getCharSequence(NOTA);

@@ -26,7 +26,7 @@
 ## Cómo funciona
 
 1. **Aparcas y te vas.** El móvil se desconecta del Bluetooth del coche.
-2. **Aparcado te pregunta.** Busca la ubicación, espera un par de minutos por si solo ha sido un corte y te manda una notificación.
+2. **Aparcado te pregunta.** Busca la ubicación y te manda una notificación en unos 10 segundos. Si solo ha sido un corte, desaparece al volver a conectarse el coche.
 3. **Tocas «Guardar».** Cuando vuelvas, «Cómo llegar» te lleva hasta el coche.
 
 Solo reacciona a la radio que elijas. **En el coche de otra persona no hace nada.**
