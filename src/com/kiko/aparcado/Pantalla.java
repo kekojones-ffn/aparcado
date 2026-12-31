@@ -277,6 +277,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         LinearLayout lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
         ScrollView s = new ScrollView(this);
+        s.setVerticalScrollBarEnabled(false); // quedaba pegada a las flechas
         s.addView(lista);
         p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
         boolean varias = l.stream().flatMap(x -> x.cambios().stream()).mapToInt(Novedades.Cambio::version).distinct().count() > 1;
