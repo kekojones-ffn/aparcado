@@ -40,7 +40,7 @@ class Actualizador {
 
     static int instalada(Context c) {
         try {
-            return (int) c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode();
+            return Version.leer(c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName);
         } catch (PackageManager.NameNotFoundException e) {
             throw new IllegalStateException(e);
         }

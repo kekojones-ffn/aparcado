@@ -4,7 +4,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Versiones «1.N» (novedades) y «1.N.C» (correcciones). Internamente son N·100 + C, que es también el versionCode:
+ * Versiones «1.N» (novedades) y «1.N.C» (correcciones). Dentro de la app son N·100 + C (el versionCode es otro, ver compilar.sh):
  * 1.10 → 1000, 1.10.1 → 1001, 1.11 → 1100.
  */
 class Version {

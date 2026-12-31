@@ -1,4 +1,4 @@
-# 1.12.10
+# 1.12.1
 ## Fixed
 - campana | What's new window | Changes appear on cards, grouped in sections that open and close when you tap them.
 - escudo | Privacy link | Settings opens the page in the app's language.

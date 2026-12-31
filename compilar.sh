@@ -2,8 +2,8 @@
 # Compila y firma aparcado.apk. Necesita JDK 17 y Android SDK 35 en .herramientas/ (o JAVA_HOME y ANDROID_HOME).
 # Para publicar una actualización: subir VERSION (1.N con novedades, 1.N.C si solo corrige). La clave de firma/ debe ser siempre la misma.
 set -euo pipefail
-VERSION=1.12.10
-IFS=. read -r _ N C <<< "$VERSION"; CODIGO=$((N * 100 + ${C:-0})) # igual que en Version.java
+VERSION=1.12.1
+IFS=. read -r _ N C <<< "$VERSION"; CODIGO=$((N * 1000 + ${C:-0})) # solo lo usa Android; hasta la 1.12.10 era N * 100 + C
 cd "$(dirname "$0")"
 export JAVA_HOME="${JAVA_HOME:-$PWD/.herramientas/jdk}"; SDK="${ANDROID_HOME:-$PWD/.herramientas/sdk}"
 export PATH="$JAVA_HOME/bin:$PATH"

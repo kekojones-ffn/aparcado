@@ -1,4 +1,4 @@
-# 1.12.10
+# 1.12.1
 ## Corregido
 - campana | Ventana de novedades | Los cambios salen en tarjetas, agrupados en secciones que se abren y se cierran al tocarlas.
 - escudo | Enlace de privacidad | Desde Ajustes se abre la página en el idioma de la app.
