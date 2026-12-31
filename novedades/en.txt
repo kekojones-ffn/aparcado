@@ -1,7 +1,7 @@
-# 1.13
-## New
-- campana | Clearer release notes | Each change has its own card, in sections that open and close when you tap them.
-- escudo | Privacy in your language | The link in Settings opens the page in English or Spanish.
+# 1.12.10
+## Fixed
+- campana | What's new window | Changes appear on cards, grouped in sections that open and close when you tap them.
+- escudo | Privacy link | Settings opens the page in the app's language.
 
 # 1.12
 ## New

@@ -1,7 +1,7 @@
-# 1.13
-## Novedad
-- campana | Novedades más claras | Cada cambio va en su tarjeta, por secciones que se abren y se cierran al tocarlas.
-- escudo | Privacidad en tu idioma | El enlace de Ajustes abre la página en español o en inglés.
+# 1.12.10
+## Corregido
+- campana | Ventana de novedades | Los cambios salen en tarjetas, agrupados en secciones que se abren y se cierran al tocarlas.
+- escudo | Enlace de privacidad | Desde Ajustes se abre la página en el idioma de la app.
 
 # 1.12
 ## Novedad
