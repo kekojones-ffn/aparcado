@@ -8,7 +8,7 @@ Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
 
 **¿Y otras personas?** Quien tenga tu móvil desbloqueado puede abrir la app y ver el historial. El widget y las notificaciones también muestran datos del último sitio.
 
-**Cuándo se obtiene la ubicación.** Solo cuando el móvil se desconecta de la radio que has elegido, o cuando pulsas «Guardar ahora» o «Probar la pregunta». La app la busca durante 45 segundos como máximo y no registra tus trayectos. Si no hay señal, usa la última posición conocida por el móvil, de hasta 15 minutos antes.
+**Cuándo se obtiene la ubicación.** Solo cuando el móvil se desconecta de la radio que has elegido, o cuando pulsas «Guardar ahora» o «Probar la pregunta». La app la busca durante 9 segundos como máximo y no registra tus trayectos. Si no hay señal, usa la última posición conocida por el móvil, de hasta 15 minutos antes.
 
 **Cómo se procesa.** La app elige en el propio móvil la posición más precisa. La posición la calcula Android con GPS, wifi y redes móviles. Según los ajustes de ubicación del móvil, Google o el fabricante pueden intervenir en ese cálculo, y eso no depende de Aparcado.
 

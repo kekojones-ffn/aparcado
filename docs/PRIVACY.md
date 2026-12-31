@@ -8,7 +8,7 @@ Aparcado has no server, accounts, ads or analytics.
 
 **What about other people?** Anyone holding your unlocked phone can open the app and see the history. The widget and notifications also show details of the last spot.
 
-**When location is obtained.** Only when your phone disconnects from the car stereo you chose, or when you tap “Save now” or “Test the question”. The app looks for it for up to 45 seconds and does not record your trips. If there is no signal, it uses the phone's last known position, up to 15 minutes old.
+**When location is obtained.** Only when your phone disconnects from the car stereo you chose, or when you tap “Save now” or “Test the question”. The app looks for it for up to 9 seconds and does not record your trips. If there is no signal, it uses the phone's last known position, up to 15 minutes old.
 
 **How it is processed.** The app picks the most accurate position on the phone itself. Android works out the position using GPS, Wi-Fi and mobile networks. Depending on your phone's location settings, Google or the manufacturer may take part in that, which Aparcado does not control.
 
