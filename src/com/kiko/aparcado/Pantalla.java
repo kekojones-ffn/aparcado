@@ -266,23 +266,21 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
     /** Al abrir la app por primera vez tras actualizarla. */
     void contarNovedades() {
         if (ventana != null && ventana.isShowing()) return;
-        List<Novedades> l = Novedades.pendientes(this);
+        List<Novedades.Seccion> l = Novedades.pendientes(this);
         if (l.isEmpty()) return;
+        int version = Actualizador.instalada(this);
         LinearLayout p = new LinearLayout(this);
         p.setOrientation(LinearLayout.VERTICAL);
         p.setPadding(dp(20), dp(20), dp(20), dp(18));
         p.setBackground(forma(tema.fondo & 0x00FFFFFF | 0xF0000000, tema.borde, 28));
-        cabecera(p, R.drawable.ic_campana, tema.icono1, getString(R.string.novedades), "Aparcado " + Version.texto(l.get(0).version));
+        cabecera(p, R.drawable.ic_campana, tema.icono1, getString(R.string.novedades), "Aparcado " + Version.texto(version));
         LinearLayout lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
         ScrollView s = new ScrollView(this);
         s.addView(lista);
         p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
-        for (Novedades n : l) {
-            if (l.size() > 1) texto(lista, getString(R.string.version_n, Version.texto(n.version)), 14, true, tema.texto).setPadding(0, dp(12), 0, 0);
-            for (Novedades.Seccion x : n.secciones) grupo(lista, x, n == l.get(0) && x == n.secciones.get(0));
-        }
-        int version = Actualizador.instalada(this);
+        boolean varias = l.stream().flatMap(x -> x.cambios().stream()).mapToInt(Novedades.Cambio::version).distinct().count() > 1;
+        for (Novedades.Seccion x : l) grupo(lista, x, x == l.get(0), varias);
         boton(p, R.drawable.ic_ok, getString(R.string.entendido), true, () -> {
             ventana.dismiss();
             datos.versionVista(version);
@@ -290,8 +288,8 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         flotar(p).setOnCancelListener(x -> datos.versionVista(version));
     }
 
-    /** Sección plegable de las novedades: título con el número de cambios y una tarjeta por cambio. */
-    private void grupo(LinearLayout en, Novedades.Seccion s, boolean abierta) {
+    /** Sección plegable de las novedades: título con el número de cambios y una tarjeta por cambio, con su versión si hay varias. */
+    private void grupo(LinearLayout en, Novedades.Seccion s, boolean abierta, boolean conVersion) {
         int color = colorSeccion(s.nombre()), suave = color & 0x00FFFFFF | 0x26000000;
         LinearLayout f = fila(en, 6);
         f.setMinimumHeight(dp(48));
@@ -327,6 +325,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             t.addView(col, new LinearLayout.LayoutParams(0, JUSTO, 1));
             if (!c.titulo().isEmpty()) texto(col, c.titulo(), 15.5f, true, tema.texto);
             if (!c.detalle().isEmpty()) texto(col, c.detalle(), 14, false, c.titulo().isEmpty() ? tema.texto : tema.texto2);
+            if (conVersion) texto(col, getString(R.string.version_n, Version.texto(c.version())), 12.5f, true, color).setPadding(0, dp(6), 0, 0);
         }
         Runnable pintar = () -> {
             boolean ver = tarjetas.getVisibility() == View.VISIBLE;
