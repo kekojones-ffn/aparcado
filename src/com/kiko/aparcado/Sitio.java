@@ -78,7 +78,11 @@ class Sitio {
     /** Todas las palabras deben estar en la nota o en la fecha, sin distinguir mayúsculas ni tildes. */
     boolean coincide(Context c, String busqueda) {
         String t = normal(nota + " " + fecha(c) + " " + fechaCorta(c) + " " + conPatron(c, "EEEEdMMMMyyyy"));
-        for (String p : normal(busqueda).trim().split("\\s+")) if (!t.contains(p)) return false;
+        for (String p : normal(busqueda).trim().split("\\s+")) {
+            // Los números, enteros: «planta 3» no debe encontrar el día 30.
+            boolean esta = p.matches("\\d+") ? t.matches("(?s)(.*\\D)?" + p + "(\\D.*)?") : t.contains(p);
+            if (!esta) return false;
+        }
         return true;
     }
 
