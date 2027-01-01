@@ -126,7 +126,7 @@
     <string name="compartir_texto">Mi coche está aquí: %1$s</string>
     <string name="privacidad">Privacidad</string>
     <string name="privacidad_titulo">Tus datos se quedan en tu móvil</string>
-    <string name="privacidad_resumen">Los sitios, las notas y las fotos se guardan cifrados. Quien creó la app no puede ver dónde aparcas.\n\nSolo salen del móvil si compartes un sitio o lo abres en el mapa. Con el widget de mapa, OpenStreetMap ve la zona aproximada.</string>
+    <string name="privacidad_resumen">Los sitios, las notas y las fotos se guardan cifrados. Quien creó la app no puede ver dónde aparcas.\n\nSolo salen del móvil si compartes un sitio, lo abres en el mapa o exportas una copia. Con el widget de mapa o al corregir un punto, OpenStreetMap ve la zona aproximada.</string>
     <string name="privacidad_mas">Leer más</string>
     <string name="privacidad_ancla">/blob/main/docs/PRIVACIDAD.md</string>
     <string name="elegir_hecha">Elegir una foto ya hecha</string>
@@ -140,4 +140,25 @@
     <string name="flash_fijo">Luz fija</string>
     <string name="flash_no">Sin flash</string>
     <string name="flash_saltara">Poca luz: saltará el flash</string>
+    <string name="corregir">Corregir el punto</string>
+    <string name="corregido">Corregido en el mapa</string>
+    <string name="punto_ayuda">Mueve el mapa hasta que el marcador esté donde está el coche</string>
+    <string name="copia">Copia de seguridad</string>
+    <string name="copia_titulo">Tus sitios, notas y fotos</string>
+    <string name="copia_ajustes">Exportar o restaurar</string>
+    <string name="copia_detalle">La copia es un archivo protegido con tu contraseña. Guárdalo donde quieras. Al restaurar se añade lo que falte y no se borra nada.</string>
+    <string name="exportar">Exportar copia</string>
+    <string name="restaurar">Restaurar copia</string>
+    <string name="contrasena">Contraseña</string>
+    <string name="contrasena_repetir">Repite la contraseña</string>
+    <string name="contrasena_aviso">Si la olvidas, la copia no se puede recuperar.</string>
+    <string name="contrasena_corta">Al menos %1$d caracteres</string>
+    <string name="contrasena_distinta">No coinciden</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="copia_trabajando">Preparando la copia…</string>
+    <string name="copia_hecha">Copia guardada. Sitios: %1$d</string>
+    <string name="copia_fallo">No se ha podido crear la copia</string>
+    <string name="restaurada">Copia restaurada. Sitios añadidos: %1$d</string>
+    <string name="contrasena_mala">Contraseña incorrecta o archivo dañado</string>
+    <string name="restaurar_fallo">No se ha podido restaurar: el archivo no es una copia de Aparcado o está dañado</string>
 </resources>

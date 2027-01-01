@@ -16,7 +16,7 @@ Aparcado has no server, accounts, ads or analytics.
 
 **Where it is stored.** In the app's private storage, which other apps cannot access. In addition, the history, notes, photos and maps are stored encrypted (AES-256) with a key protected by Android Keystore, which cannot leave your phone. Anyone who copies the files cannot read them without it. Your settings and your car stereo's name and Bluetooth address are not encrypted, and the internal names of photos and maps include the date of the spot. Nothing is included in Google's backup. The copy of the photo that Aparcado keeps does not appear in your gallery and has no metadata. Photos taken with the app's camera never go through the gallery; if you choose an existing one, the original stays there. Camera permission is optional and requested when you use it. The app has no permission to see your photos: it only receives the one you choose.
 
-**If you change phones**, the history cannot be recovered on the new one, even if you copy the data, because the key stays on the old one.
+**If you change phones**, copying the app's data is no use, because the key stays on the old one. You can export a backup from Settings: a file with your spots, notes, photos and your car stereo's name and Bluetooth address, encrypted (AES-256) with a key derived from your password. You save it wherever you choose, and if that is a cloud service, it receives the encrypted file. Its security depends on the password, which cannot be recovered.
 
 **For how long.** A spot is stored as soon as it is obtained, before you answer, so that it is not lost:
 
@@ -24,15 +24,16 @@ Aparcado has no server, accounts, ads or analytics.
 - If you do not answer, it stays as “Not confirmed”.
 - The last 200 spots are kept. You can delete them one by one; a deleted spot's photo is removed the next time the app starts.
 - For the widget, the app keeps the maps of the last spot and up to 8 MB of recent map images.
-- Uninstalling the app, or clearing its data in Android, deletes everything.
+- Uninstalling the app, or clearing its data in Android, deletes everything except the backups you have exported.
 
 **What leaves your phone, and when.**
 
 | Destination | When | What it receives |
 |---|---|---|
 | GitHub | When checking for or downloading updates | Your IP address. No location |
-| OpenStreetMap | Only with the widget in map mode: when you save a spot, load the map or change the zoom | Your IP address and which map area you need (a few streets around), not the exact spot |
+| OpenStreetMap | With the widget in map mode: when you save a spot, load the map or change the zoom. And when you use “Correct the spot”, with or without the widget | Your IP address and which map area you need (a few streets around), not the exact spot |
 | Your maps app or Google Maps | When you tap “Map” or “Directions” | The spot's coordinates |
+| Wherever you save it | When you export a backup | The encrypted file |
 | The app and person you choose | When you tap “Share” | A Google Maps link with the coordinates, and the note, not the photo |
 
 Each service handles that data under its own privacy policy.

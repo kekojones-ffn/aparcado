@@ -102,6 +102,7 @@ public class MainActivity extends Pantalla {
             boton(f, R.drawable.ic_ruta, getString(R.string.como_llegar), true, () -> abrir(s.comoLlegar()));
             boton(f, R.drawable.ic_mapa, getString(R.string.mapa), false, () -> abrir(s.mapa(this)));
             botonesNotaYFoto(p, s);
+            botonCorregir(p, s);
             if (!s.confirmado) boton(p, R.drawable.ic_ok, getString(R.string.confirmar_sitio), false, () -> confirmar(s));
         }
         boton(caja, R.drawable.ic_guardar, getString(R.string.guardar_ahora), sitios.isEmpty(), () -> {
@@ -130,6 +131,7 @@ public class MainActivity extends Pantalla {
         boton(f, R.drawable.ic_mapa, getString(R.string.mapa), false, () -> abrir(s.mapa(this)));
         boton(f, R.drawable.ic_ruta, getString(R.string.como_llegar), false, () -> abrir(s.comoLlegar()));
         botonesNotaYFoto(p, s);
+        botonCorregir(p, s);
         LinearLayout g = fila(p, 8);
         if (!s.confirmado) boton(g, R.drawable.ic_ok, getString(R.string.guardar), true, () -> confirmar(s));
         else boton(g, R.drawable.ic_compartir, getString(R.string.compartir), false, () -> abrir(s.compartir(this)));
@@ -137,6 +139,10 @@ public class MainActivity extends Pantalla {
                 .setMessage(getString(R.string.borrar_pregunta, s.fecha(this)))
                 .setPositiveButton(getString(R.string.borrar), (d, w) -> datos.borrar(s.id))
                 .setNegativeButton(getString(R.string.cancelar), null).show());
+    }
+
+    private void botonCorregir(LinearLayout p, Sitio s) {
+        boton(fila(p, 8), R.drawable.ic_lugar, getString(R.string.corregir), false, () -> startActivity(PuntoActivity.de(this, s.id)));
     }
 
     private void pintarNotaYFoto(LinearLayout p, Sitio s) {

@@ -16,7 +16,7 @@ Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
 
 **Dónde se guarda.** En el almacenamiento privado de la app, al que las demás apps no tienen acceso. Además, el historial, las notas, las fotos y los mapas se guardan cifrados (AES-256) con una clave protegida por Android Keystore, que no puede salir de tu móvil. Si alguien copia los archivos, no podrá leerlos sin ella. No van cifrados tus ajustes ni el nombre y la dirección Bluetooth de tu radio, y el nombre interno de las fotos y los mapas incluye la fecha del sitio. Nada se incluye en la copia de seguridad de Google. La copia de la foto que guarda Aparcado no aparece en la galería y no lleva metadatos. Las que haces con la cámara de la app nunca pasan por la galería; si eliges una ya hecha, la original sigue allí. El permiso de cámara es opcional y se pide al usarla. La app no tiene permiso para ver tus fotos: solo recibe la que elijas.
 
-**Si cambias de móvil**, el historial no se puede recuperar en el nuevo, aunque copies los datos, porque la clave se queda en el antiguo.
+**Si cambias de móvil**, copiar los datos de la app no sirve, porque la clave se queda en el antiguo. Puedes exportar una copia de seguridad desde Ajustes: un archivo con los sitios, las notas, las fotos y el nombre y la dirección Bluetooth de tu radio, cifrado (AES-256) con una clave que se obtiene de tu contraseña. Lo guardas donde tú elijas, y si es una nube, ese servicio recibe el archivo cifrado. Su seguridad depende de la contraseña, que no se puede recuperar.
 
 **Cuánto tiempo.** El sitio se guarda en cuanto se obtiene, antes de que respondas, para no perderlo:
 
@@ -24,15 +24,16 @@ Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
 - Si no respondes, queda como «sin confirmar».
 - Se conservan los últimos 200 sitios. Puedes borrarlos uno a uno; la foto de un sitio borrado se elimina la próxima vez que se inicia la app.
 - Del widget se guardan los mapas del último sitio y hasta 8 MB de imágenes de mapas recientes.
-- Al desinstalar la app o borrar sus datos desde Android, se elimina todo.
+- Al desinstalar la app o borrar sus datos desde Android, se elimina todo, salvo las copias de seguridad que hayas exportado.
 
 **Qué sale del móvil, y cuándo.**
 
 | Destino | Cuándo | Qué recibe |
 |---|---|---|
 | GitHub | Al buscar o descargar versiones | Tu dirección IP. Ninguna ubicación |
-| OpenStreetMap | Solo con el widget en modo mapa: al guardar un sitio, cargar el mapa o cambiar el zoom | Tu dirección IP y qué zona del mapa necesitas (unas calles alrededor), no el punto exacto |
+| OpenStreetMap | Con el widget en modo mapa: al guardar un sitio, cargar el mapa o cambiar el zoom. Y al usar «Corregir el punto», con o sin widget | Tu dirección IP y qué zona del mapa necesitas (unas calles alrededor), no el punto exacto |
 | Tu app de mapas o Google Maps | Al pulsar «Mapa» o «Cómo llegar» | Las coordenadas del sitio |
+| Donde tú lo guardes | Al exportar una copia de seguridad | El archivo cifrado |
 | La app y la persona que elijas | Al pulsar «Compartir» | Un enlace a Google Maps con las coordenadas y la nota, no la foto |
 
 Cada servicio trata esos datos según su propia política de privacidad.

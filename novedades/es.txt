@@ -1,3 +1,9 @@
+# 1.13
+## Novedad
+- lugar | Corregir el punto | Si el GPS falla, mueve el mapa hasta donde está el coche.
+- guardar | Copia de seguridad | Exporta tus sitios, notas y fotos a un archivo con contraseña y recupéralos en otro móvil.
+- escudo | Código abierto | Aparcado tiene ahora licencia GPL-3.0.
+
 # 1.12.3
 ## Corregido
 - reloj | Pregunta más rápida | Llega en unos 10 segundos. Si el coche se vuelve a conectar, desaparece sola.

@@ -109,6 +109,11 @@ class Mapa {
         Archivos.escribir(c, archivo(s.id, zoom), out.toByteArray());
     }
 
+    /** Borra los mapas de un sitio que se ha movido. */
+    static void olvidar(Context c, long id) {
+        for (String n : Archivos.nombres(c, "mapa-" + id + "-")) Archivos.borrar(c, n);
+    }
+
     /** Borra los mapas de los demás sitios. */
     static void limpiar(Context c, long salvo) {
         for (String n : Archivos.nombres(c, "mapa-")) if (!n.startsWith("mapa-" + salvo + "-")) Archivos.borrar(c, n);
@@ -120,7 +125,7 @@ class Mapa {
         return d;
     }
 
-    private static void recortarCache(Context c) {
+    static void recortarCache(Context c) {
         File[] l = cache(c).listFiles();
         if (l == null) return;
         Arrays.sort(l, Comparator.comparingLong(File::lastModified).reversed());
@@ -132,7 +137,7 @@ class Mapa {
      * Guarda cada tesela 7 días, como pide OpenStreetMap: al aparcar siempre en la misma calle no se repiten.
      * Van cifradas y con un nombre opaco, porque juntas dirían por dónde aparcas.
      */
-    private static Bitmap tesela(Context c, int zoom, long x, long y) throws IOException {
+    static Bitmap tesela(Context c, int zoom, long x, long y) throws IOException {
         String ruta = zoom + "/" + x + "/" + y;
         File f;
         byte[] guardada = null;

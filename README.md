@@ -44,6 +44,7 @@ It only reacts to the stereo you choose. **In someone else's car it does nothing
 - Open the route in your maps app
 - Share the spot through WhatsApp, Telegram or any app you like
 - Save a spot by hand with “Save now”
+- Correct the spot by moving the map, if the GPS got it wrong
 - Look back at your last 200 parking spots
 
 </td>
@@ -73,6 +74,7 @@ It only reacts to the stereo you choose. **In someone else's car it does nothing
 
 - Five themes, light and dark, or follow your phone
 - In English and Spanish
+- Back up your spots, notes and photos to a password-protected file
 - Updates from the app itself
 
 </td>
@@ -132,9 +134,13 @@ It is usually the battery saver. The app shows what still needs to be turned on.
 <summary><b>What if I change phones?</b></summary>
 <br>
 
-The history cannot be moved to the new one. It is encrypted with a key that cannot leave the old phone.
+Export a backup in Settings and restore it on the new phone. It is protected with your password; without it, it cannot be opened.
 
 </details>
+
+## License
+
+Free and open source, under the [GNU GPL 3.0](LICENSE). You may use, study, change and share it; if you distribute a modified version, its code must also be available under the same license.
 
 ## Development
 

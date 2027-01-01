@@ -126,7 +126,7 @@
     <string name="compartir_texto">My car is parked here: %1$s</string>
     <string name="privacidad">Privacy</string>
     <string name="privacidad_titulo">Your data stays on your phone</string>
-    <string name="privacidad_resumen">Your spots, notes and photos are stored encrypted. The app’s creator cannot see where you park.\n\nThey only leave your phone if you share a spot or open it in a map. With the map widget, OpenStreetMap sees the approximate area.</string>
+    <string name="privacidad_resumen">Your spots, notes and photos are stored encrypted. The app’s creator cannot see where you park.\n\nThey only leave your phone if you share a spot, open it in a map or export a backup. With the map widget or when correcting a spot, OpenStreetMap sees the approximate area.</string>
     <string name="privacidad_mas">Read more</string>
     <string name="privacidad_ancla">/blob/main/docs/PRIVACY.md</string>
     <string name="elegir_hecha">Choose an existing photo</string>
@@ -140,4 +140,25 @@
     <string name="flash_fijo">Light on</string>
     <string name="flash_no">Flash off</string>
     <string name="flash_saltara">Low light: flash will fire</string>
+    <string name="corregir">Correct the spot</string>
+    <string name="corregido">Corrected on the map</string>
+    <string name="punto_ayuda">Move the map until the marker is where your car is</string>
+    <string name="copia">Backup</string>
+    <string name="copia_titulo">Your spots, notes and photos</string>
+    <string name="copia_ajustes">Export or restore</string>
+    <string name="copia_detalle">The backup is a file protected with your password. Keep it wherever you like. Restoring adds what is missing and deletes nothing.</string>
+    <string name="exportar">Export backup</string>
+    <string name="restaurar">Restore backup</string>
+    <string name="contrasena">Password</string>
+    <string name="contrasena_repetir">Repeat the password</string>
+    <string name="contrasena_aviso">If you forget it, the backup cannot be recovered.</string>
+    <string name="contrasena_corta">At least %1$d characters</string>
+    <string name="contrasena_distinta">They do not match</string>
+    <string name="aceptar">OK</string>
+    <string name="copia_trabajando">Working on the backup…</string>
+    <string name="copia_hecha">Backup saved. Spots: %1$d</string>
+    <string name="copia_fallo">Could not create the backup</string>
+    <string name="restaurada">Backup restored. Spots added: %1$d</string>
+    <string name="contrasena_mala">Wrong password or damaged file</string>
+    <string name="restaurar_fallo">Could not restore: the file is not an Aparcado backup or is damaged</string>
 </resources>

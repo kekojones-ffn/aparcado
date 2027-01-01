@@ -55,6 +55,15 @@ public class Foto extends ContentProvider {
         }
     }
 
+    static byte[] bytes(Context c, long id) { return Archivos.leer(c, archivo(id)); }
+
+    /** Una foto de una copia de seguridad, que ya venía reducida y sin metadatos. */
+    static void restaurar(Context c, long id, byte[] datos) throws IOException {
+        Archivos.escribir(c, archivo(id), datos);
+        MINIATURAS.remove(id);
+        recortar(c, id);
+    }
+
     /** Si entre todas pasan del máximo, borra las más antiguas. El sitio y su nota se conservan. */
     private static void recortar(Context c, long salvo) {
         List<Long> ids = new ArrayList<>();

@@ -7,7 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import javax.crypto.AEADBadTagException;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -150,6 +152,33 @@ class Datos {
         for (Sitio s : l) if (s.id == id) { s.nota = nota.trim(); r = s; }
         guardar(l);
         return r;
+    }
+
+    /** Cambia el punto por el elegido en el mapa. */
+    Sitio mover(long id, double lat, double lon) {
+        List<Sitio> l = sitios();
+        Sitio r = null;
+        for (Sitio s : l) if (s.id == id) {
+            s.lat = lat; s.lon = lon; s.precision = 0; s.antigua = false; s.corregido = true;
+            r = s;
+        }
+        if (r != null) Mapa.olvidar(c, id);
+        guardar(l);
+        return r;
+    }
+
+    /** Añade los sitios de una copia que no estén ya, sin tocar los actuales. Devuelve cuántos han entrado. */
+    int fusionar(List<Sitio> copia) {
+        List<Sitio> l = sitios();
+        Set<Long> ids = new HashSet<>(), nuevos = new HashSet<>();
+        for (Sitio s : l) ids.add(s.id);
+        for (Sitio s : copia) if (ids.add(s.id)) { l.add(s); nuevos.add(s.id); }
+        l.sort((a, b) -> Long.compare(b.id, a.id));
+        if (l.size() > MAXIMO) l = l.subList(0, MAXIMO);
+        int entran = 0;
+        for (Sitio s : l) if (nuevos.contains(s.id)) entran++;
+        guardar(l);
+        return entran;
     }
 
     private void guardar(List<Sitio> l) {

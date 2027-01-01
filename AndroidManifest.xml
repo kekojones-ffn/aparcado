@@ -36,6 +36,8 @@
             </intent-filter>
         </receiver>
         <activity android:name=".AjustesActivity" android:exported="false"/>
+        <activity android:name=".CopiaActivity" android:exported="false"/>
+        <activity android:name=".PuntoActivity" android:exported="false"/>
         <activity android:name=".CamaraActivity" android:exported="false" android:screenOrientation="portrait"/>
         <receiver android:name=".InstalacionReceiver" android:exported="false">
             <intent-filter>

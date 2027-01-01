@@ -16,9 +16,10 @@ import org.json.JSONObject;
 /** Un aparcamiento. El id es el instante en que se apagó la radio (ms). */
 class Sitio {
     final long id;
-    final double lat, lon;
-    final int precision;       // metros
-    final boolean antigua;     // sin GPS al aparcar: última posición conocida
+    double lat, lon;
+    int precision;             // metros
+    boolean antigua;           // sin GPS al aparcar: última posición conocida
+    boolean corregido;         // punto elegido a mano en el mapa
     boolean confirmado;
     String nota = "";
 
@@ -31,11 +32,13 @@ class Sitio {
         this(o.getLong("id"), o.getDouble("lat"), o.getDouble("lon"),
                 o.getInt("prec"), o.getBoolean("antigua"), o.getBoolean("ok"));
         nota = o.optString("nota");
+        corregido = o.optBoolean("corregido");
     }
 
     JSONObject json() throws JSONException {
         return new JSONObject().put("id", id).put("lat", lat).put("lon", lon)
-                .put("prec", precision).put("antigua", antigua).put("ok", confirmado).put("nota", nota);
+                .put("prec", precision).put("antigua", antigua).put("ok", confirmado).put("nota", nota)
+                .put("corregido", corregido);
     }
 
     /** El idioma de la app, con las costumbres regionales del móvil si coinciden. */
@@ -61,6 +64,7 @@ class Sitio {
     }
 
     String detalle(Context c) {
+        if (corregido) return c.getString(R.string.corregido);
         return antigua ? c.getString(R.string.aproximada) : c.getString(R.string.precision, precision);
     }
 

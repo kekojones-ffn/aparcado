@@ -42,6 +42,7 @@ Solo reacciona a la radio que elijas. **En el coche de otra persona no hace nada
 - Abrir la ruta en tu app de mapas
 - Compartir el sitio por WhatsApp, Telegram o la app que quieras
 - Guardar el sitio a mano con «Guardar ahora»
+- Corregir el punto moviendo el mapa, si el GPS ha fallado
 - Consultar tus últimos 200 aparcamientos
 
 </td>
@@ -71,6 +72,7 @@ Solo reacciona a la radio que elijas. **En el coche de otra persona no hace nada
 
 - Cinco temas, claros y oscuros, o el del móvil
 - En español y en inglés
+- Copia de seguridad de sitios, notas y fotos en un archivo con contraseña
 - Actualizaciones desde la propia app
 
 </td>
@@ -126,9 +128,13 @@ Suele ser el ahorro de batería. La app te muestra qué falta por activar. En Xi
 <summary><b>¿Y si cambio de móvil?</b></summary>
 <br>
 
-El historial no se puede pasar al nuevo. Está cifrado con una clave que no puede salir del móvil antiguo.
+Exporta una copia de seguridad en Ajustes y restáurala en el móvil nuevo. Va protegida con tu contraseña; sin ella no se puede abrir.
 
 </details>
+
+## Licencia
+
+Gratis y de código abierto, con licencia [GNU GPL 3.0](LICENSE). Puedes usarlo, estudiarlo, cambiarlo y compartirlo; si distribuyes una versión modificada, su código también debe estar disponible con la misma licencia.
 
 ## Desarrollo
 

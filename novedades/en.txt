@@ -1,3 +1,9 @@
+# 1.13
+## New
+- lugar | Correct the spot | If the GPS gets it wrong, move the map to where the car is.
+- guardar | Backup | Export your spots, notes and photos to a password-protected file and restore them on another phone.
+- escudo | Open source | Aparcado is now licensed under GPL-3.0.
+
 # 1.12.3
 ## Fixed
 - reloj | Faster question | It arrives in about 10 seconds. If the car reconnects, it goes away by itself.

@@ -44,6 +44,11 @@ public class AjustesActivity extends Pantalla {
                     .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)));
         }
 
+        seccion(getString(R.string.copia));
+        LinearLayout cs = panel();
+        cabecera(cs, R.drawable.ic_guardar, tema.icono2, getString(R.string.copia_titulo), getString(R.string.copia_ajustes));
+        cs.setOnClickListener(x -> startActivity(new Intent(this, CopiaActivity.class)));
+
         seccion(getString(R.string.privacidad));
         LinearLayout pr = panel();
         cabecera(pr, R.drawable.ic_escudo, tema.icono1, getString(R.string.privacidad_titulo), null);
