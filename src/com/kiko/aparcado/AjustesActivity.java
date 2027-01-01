@@ -7,12 +7,7 @@ import android.widget.LinearLayout;
 
 public class AjustesActivity extends Pantalla {
     @Override void pintar() {
-        LinearLayout t = fila(caja, 4);
-        botonIcono(t, R.drawable.ic_atras, getString(R.string.volver), this::finish);
-        LinearLayout col = new LinearLayout(this);
-        col.setPadding(dp(14), 0, 0, 0);
-        t.addView(col, margen(0, 1, 0));
-        texto(col, getString(R.string.ajustes), 26, true, tema.texto).setAccessibilityHeading(true);
+        tituloConVolver(getString(R.string.ajustes));
 
         seccion(getString(R.string.tema));
         for (Tema o : Tema.TODOS) opcion(o.clave, getString(o.nombre), o.oscuro ? getString(R.string.oscuro) : getString(R.string.claro), o.icono1);

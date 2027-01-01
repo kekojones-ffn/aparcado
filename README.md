@@ -45,7 +45,7 @@ It only reacts to the stereo you choose. **In someone else's car it does nothing
 - Share the spot through WhatsApp, Telegram or any app you like
 - Save a spot by hand with “Save now”
 - Correct the spot by moving the map, if the GPS got it wrong
-- Look back at your last 200 parking spots
+- Look back at your last 200 parking spots, by month or with search
 
 </td>
 <td width="50%" valign="top">

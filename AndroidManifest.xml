@@ -36,6 +36,7 @@
             </intent-filter>
         </receiver>
         <activity android:name=".AjustesActivity" android:exported="false"/>
+        <activity android:name=".HistorialActivity" android:exported="false" android:windowSoftInputMode="stateHidden|adjustResize"/>
         <activity android:name=".CopiaActivity" android:exported="false"/>
         <activity android:name=".PuntoActivity" android:exported="false"/>
         <activity android:name=".CamaraActivity" android:exported="false" android:screenOrientation="portrait"/>

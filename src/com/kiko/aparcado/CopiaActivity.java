@@ -31,12 +31,7 @@ public class CopiaActivity extends Pantalla {
     private static volatile boolean trabajando;
 
     @Override void pintar() {
-        LinearLayout t = fila(caja, 4);
-        botonIcono(t, R.drawable.ic_atras, getString(R.string.volver), this::finish);
-        LinearLayout col = new LinearLayout(this);
-        col.setPadding(dp(14), 0, 0, 0);
-        t.addView(col, margen(0, 1, 0));
-        texto(col, getString(R.string.copia), 26, true, tema.texto).setAccessibilityHeading(true);
+        tituloConVolver(getString(R.string.copia));
 
         LinearLayout p = panel();
         cabecera(p, R.drawable.ic_escudo, tema.icono1, getString(R.string.copia_titulo), null);

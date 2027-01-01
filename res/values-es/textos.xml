@@ -44,6 +44,9 @@
     <string name="buscando">Buscando ubicación…</string>
     <string name="historial">Historial</string>
     <string name="historial_vacio">Aquí verás dónde has ido aparcando.</string>
+    <string name="ver_todo">Ver todo (%1$d)</string>
+    <string name="buscar_sitio">Buscar por nota o fecha</string>
+    <string name="sin_resultados">No hay ningún sitio con ese texto.</string>
     <string name="eliminada">Ubicación eliminada</string>
     <string name="sin_confirmar">Sin confirmar</string>
     <string name="borrar">Borrar</string>

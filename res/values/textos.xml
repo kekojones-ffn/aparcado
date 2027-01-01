@@ -44,6 +44,9 @@
     <string name="buscando">Finding location…</string>
     <string name="historial">History</string>
     <string name="historial_vacio">The places where you park will appear here.</string>
+    <string name="ver_todo">See all (%1$d)</string>
+    <string name="buscar_sitio">Search by note or date</string>
+    <string name="sin_resultados">No spot matches that text.</string>
     <string name="eliminada">Location deleted</string>
     <string name="sin_confirmar">Not confirmed</string>
     <string name="borrar">Delete</string>

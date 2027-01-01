@@ -43,7 +43,7 @@ Solo reacciona a la radio que elijas. **En el coche de otra persona no hace nada
 - Compartir el sitio por WhatsApp, Telegram o la app que quieras
 - Guardar el sitio a mano con «Guardar ahora»
 - Corregir el punto moviendo el mapa, si el GPS ha fallado
-- Consultar tus últimos 200 aparcamientos
+- Consultar tus últimos 200 aparcamientos, por meses o con el buscador
 
 </td>
 <td width="50%" valign="top">

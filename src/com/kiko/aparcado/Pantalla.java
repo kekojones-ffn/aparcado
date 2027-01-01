@@ -30,8 +30,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
-/** Base de las dos pantallas: tema, fondo y piezas visuales. */
+/** Base de las pantallas: tema, fondo y piezas visuales. */
 abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     static final int LLENO = LinearLayout.LayoutParams.MATCH_PARENT, JUSTO = LinearLayout.LayoutParams.WRAP_CONTENT;
 
@@ -61,7 +62,8 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         raiz.setBackground(tema.dibujoFondo());
         raiz.addView(scroll);
         scroll.setOnApplyWindowInsetsListener((v, in) -> {
-            Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+                    | WindowInsets.Type.ime()); // que el teclado no tape el final de la lista
             v.setPadding(s.left, s.top, s.right, s.bottom);
             return WindowInsets.CONSUMED;
         });
@@ -159,6 +161,16 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         if (fuerte) v.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         en.addView(v, new LinearLayout.LayoutParams(LLENO, JUSTO));
         return v;
+    }
+
+    /** Título de las pantallas secundarias, con el botón de volver. */
+    void tituloConVolver(String t) {
+        LinearLayout f = fila(caja, 4);
+        botonIcono(f, R.drawable.ic_atras, getString(R.string.volver), this::finish);
+        LinearLayout col = new LinearLayout(this);
+        col.setPadding(dp(14), 0, 0, 0);
+        f.addView(col, margen(0, 1, 0));
+        texto(col, t, 26, true, tema.texto).setAccessibilityHeading(true);
     }
 
     void seccion(String t) {
@@ -281,7 +293,10 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         s.addView(lista);
         p.addView(s, margen(LLENO, 1, 6)); // con peso: si no cabe, se encoge la lista y no el botón
         boolean varias = l.stream().flatMap(x -> x.cambios().stream()).mapToInt(Novedades.Cambio::version).distinct().count() > 1;
-        for (Novedades.Seccion x : l) grupo(lista, x, x == l.get(0), varias);
+        for (Novedades.Seccion x : l) {
+            int color = colorSeccion(x.nombre());
+            plegable(lista, x.nombre(), x.cambios().size(), color, x == l.get(0), d -> tarjetas(d, x, color, varias), ver -> {});
+        }
         boton(p, R.drawable.ic_ok, getString(R.string.entendido), true, () -> {
             ventana.dismiss();
             datos.versionVista(version);
@@ -289,16 +304,16 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         flotar(p).setOnCancelListener(x -> datos.versionVista(version));
     }
 
-    /** Sección plegable de las novedades: título con el número de cambios y una tarjeta por cambio, con su versión si hay varias. */
-    private void grupo(LinearLayout en, Novedades.Seccion s, boolean abierta, boolean conVersion) {
-        int color = colorSeccion(s.nombre()), suave = color & 0x00FFFFFF | 0x26000000;
+    /** Sección que se abre y se cierra: título con contador y flecha. El contenido se crea la primera vez que se abre. */
+    void plegable(LinearLayout en, String titulo, int cuantos, int color, boolean abierta,
+            Consumer<LinearLayout> rellenar, Consumer<Boolean> alCambiar) {
         LinearLayout f = fila(en, 6);
         f.setMinimumHeight(dp(48));
         f.setPadding(dp(8), 0, dp(8), 0);
         f.setBackground(forma(0, 0, 14));
-        texto(f, s.nombre(), 16, true, color).setLayoutParams(new LinearLayout.LayoutParams(JUSTO, JUSTO));
-        TextView numero = texto(f, String.valueOf(s.cambios().size()), 13, true, color);
-        numero.setBackground(forma(suave, 0, 12));
+        texto(f, titulo, 16, true, color).setLayoutParams(new LinearLayout.LayoutParams(JUSTO, JUSTO));
+        TextView numero = texto(f, String.valueOf(cuantos), 13, true, color);
+        numero.setBackground(forma(suave(color), 0, 12));
         numero.setPadding(dp(10), dp(2), dp(10), dp(2));
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(JUSTO, JUSTO);
         l.setMarginStart(dp(10));
@@ -308,9 +323,27 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
         f.addView(flecha);
         f.setAccessibilityHeading(true);
 
-        LinearLayout tarjetas = new LinearLayout(this);
-        tarjetas.setOrientation(LinearLayout.VERTICAL);
-        en.addView(tarjetas, margen(LLENO, 0, 0));
+        LinearLayout dentro = new LinearLayout(this);
+        dentro.setOrientation(LinearLayout.VERTICAL);
+        en.addView(dentro, margen(LLENO, 0, 0));
+        Consumer<Boolean> poner = ver -> {
+            if (ver && dentro.getChildCount() == 0) rellenar.accept(dentro);
+            dentro.setVisibility(ver ? View.VISIBLE : View.GONE);
+            flecha.setRotation(ver ? 180 : 0);
+            f.setStateDescription(getString(ver ? R.string.abierta : R.string.cerrada));
+        };
+        poner.accept(abierta);
+        f.setOnClickListener(v -> {
+            boolean ver = dentro.getVisibility() != View.VISIBLE;
+            poner.accept(ver);
+            alCambiar.accept(ver);
+        });
+    }
+
+    private static int suave(int color) { return color & 0x00FFFFFF | 0x26000000; }
+
+    /** Una tarjeta por cambio, con su versión si hay varias. */
+    private void tarjetas(LinearLayout tarjetas, Novedades.Seccion s, int color, boolean conVersion) {
         for (Novedades.Cambio c : s.cambios()) {
             LinearLayout t = fila(tarjetas, 8);
             t.setGravity(Gravity.TOP);
@@ -318,7 +351,7 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             t.setBackground(forma(tema.cristal, tema.borde, 20));
             int icono = getResources().getIdentifier("ic_" + c.icono(), "drawable", getPackageName());
             ImageView i = imagen(icono == 0 ? R.drawable.ic_ok : icono, color, 42, 10);
-            i.setBackground(forma(suave, 0, 14));
+            i.setBackground(forma(suave(color), 0, 14));
             t.addView(i);
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
@@ -328,17 +361,6 @@ abstract class Pantalla extends Activity implements SharedPreferences.OnSharedPr
             if (!c.detalle().isEmpty()) texto(col, c.detalle(), 14, false, c.titulo().isEmpty() ? tema.texto : tema.texto2);
             if (conVersion) texto(col, getString(R.string.version_n, Version.texto(c.version())), 12.5f, true, color).setPadding(0, dp(6), 0, 0);
         }
-        Runnable pintar = () -> {
-            boolean ver = tarjetas.getVisibility() == View.VISIBLE;
-            flecha.setRotation(ver ? 180 : 0);
-            f.setStateDescription(getString(ver ? R.string.abierta : R.string.cerrada));
-        };
-        tarjetas.setVisibility(abierta ? View.VISIBLE : View.GONE);
-        pintar.run();
-        f.setOnClickListener(v -> {
-            tarjetas.setVisibility(tarjetas.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
-            pintar.run();
-        });
     }
 
     Dialog flotar(View contenido) {

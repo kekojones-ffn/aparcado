@@ -63,6 +63,30 @@ class Sitio {
         return dia.format(DateTimeFormatter.ofPattern(patron, idioma(c))) + ", " + hora(c);
     }
 
+    private String conPatron(Context c, String esqueleto) {
+        Locale l = idioma(c);
+        return Instant.ofEpochMilli(id).atZone(ZoneId.systemDefault()).format(
+                DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(l, esqueleto), l));
+    }
+
+    /** «Diciembre de 2026». */
+    String mes(Context c) {
+        String m = conPatron(c, "LLLLyyyy");
+        return m.substring(0, 1).toUpperCase(idioma(c)) + m.substring(1);
+    }
+
+    /** Todas las palabras deben estar en la nota o en la fecha, sin distinguir mayúsculas ni tildes. */
+    boolean coincide(Context c, String busqueda) {
+        String t = normal(nota + " " + fecha(c) + " " + fechaCorta(c) + " " + conPatron(c, "EEEEdMMMMyyyy"));
+        for (String p : normal(busqueda).trim().split("\\s+")) if (!t.contains(p)) return false;
+        return true;
+    }
+
+    static String normal(String t) {
+        return java.text.Normalizer.normalize(t, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .replaceAll("[\u2212\u2013]", "-").toLowerCase(Locale.ROOT); // «planta −2» también con guion
+    }
+
     String detalle(Context c) {
         if (corregido) return c.getString(R.string.corregido);
         return antigua ? c.getString(R.string.aproximada) : c.getString(R.string.precision, precision);
