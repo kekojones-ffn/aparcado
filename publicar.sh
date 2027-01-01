@@ -23,11 +23,18 @@ if curl -fsS -o /dev/null "https://api.github.com/repos/$REPO/releases/tags/$TAG
   echo "$TAG ya está publicada: aumenta VERSION en compilar.sh"; exit 1
 fi
 ./compilar.sh
+APK="aparcado-${TAG#v}.apk"
+# La descarga de la portada apunta al archivo con el número de esta versión.
+sed -i -E "s#releases/(latest/download/aparcado|download/v[0-9.]+/aparcado-[0-9.]+)\.apk#releases/download/$TAG/$APK#g" README.md README.es.md
+git diff --quiet || git commit -qam "Portada: descarga de la ${TAG#v}"
 git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f' \
   push "https://github.com/$REPO.git" HEAD:main
 # Primero en borrador: así nadie recibe el aviso antes de que el APK esté subido.
 ID=$(jq -n --arg t "$TAG" --arg n "$NOTAS" '{tag_name:$t,target_commitish:"main",name:("Aparcado "+$t[1:]),body:$n,draft:true}' |
   api -X POST "https://api.github.com/repos/$REPO/releases" -d @- | jq -r .id)
-api -X POST -H 'Content-Type: application/vnd.android.package-archive' --data-binary @aparcado.apk \
-  "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=aparcado.apk" | jq -r .state
+# aparcado.apk va también sin número: es el único nombre que buscan la 1.12.3 y anteriores para actualizarse.
+for N in "$APK" aparcado.apk; do
+  api -X POST -H 'Content-Type: application/vnd.android.package-archive' --data-binary @aparcado.apk \
+    "https://uploads.github.com/repos/$REPO/releases/$ID/assets?name=$N" | jq -r '.name+" "+.state'
+done
 api -X PATCH "https://api.github.com/repos/$REPO/releases/$ID" -d '{"draft":false,"make_latest":"true"}' | jq -r .html_url

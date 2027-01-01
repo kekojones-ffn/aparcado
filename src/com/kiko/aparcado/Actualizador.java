@@ -88,7 +88,7 @@ class Actualizador {
         String url = null;
         JSONArray a = o.getJSONArray("assets");
         for (int i = 0; i < a.length(); i++)
-            if ("aparcado.apk".equals(a.getJSONObject(i).getString("name")))
+            if (a.getJSONObject(i).getString("name").matches("aparcado(-[0-9.]+)?\\.apk"))
                 url = a.getJSONObject(i).getString("browser_download_url");
         if (url == null || !url.startsWith(DESCARGAS)) throw new JSONException("La release no tiene APK");
         datos.revisado(version, url);
