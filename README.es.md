@@ -6,7 +6,7 @@
 
 **Al dejar el coche, tu móvil te pregunta si quieres guardar el sitio.**<br>Un toque, y luego te lleva de vuelta.
 
-<a href="https://github.com/kekojones-ffn/aparcado/releases/latest/download/aparcado.apk"><img src="https://img.shields.io/badge/Descargar_APK-0,1_MB-7650F5?style=for-the-badge&logo=android&logoColor=white" height="42" alt="Descargar el APK"></a>
+<a href="https://github.com/kekojones-ffn/aparcado/releases/download/v1.13/aparcado-1.13.apk"><img src="https://img.shields.io/badge/Descargar_APK-0,1_MB-7650F5?style=for-the-badge&logo=android&logoColor=white" height="42" alt="Descargar el APK"></a>
 
 <a href="https://github.com/kekojones-ffn/aparcado/releases/latest"><img src="https://img.shields.io/github/v/release/kekojones-ffn/aparcado?style=flat&color=0B8799&label=versi%C3%B3n" alt="Última versión"></a>
 <img src="https://img.shields.io/badge/Android-13%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 13+">
@@ -104,7 +104,7 @@ Solo reacciona a la radio que elijas. **En el coche de otra persona no hace nada
 
 Necesitas **Android 13 o posterior** y un coche con Bluetooth.
 
-1. [Descarga el APK](https://github.com/kekojones-ffn/aparcado/releases/latest/download/aparcado.apk) y ábrelo.
+1. [Descarga el APK](https://github.com/kekojones-ffn/aparcado/releases/download/v1.13/aparcado-1.13.apk) y ábrelo.
 2. Da los permisos. La ubicación tiene que quedar en **«Permitir siempre»**, porque la app trabaja cerrada.
 3. Elige la radio de tu coche. Ya está.
 

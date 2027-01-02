@@ -6,7 +6,7 @@
 
 **When you leave your car, your phone asks whether to save the spot.**<br>One tap, and later it takes you back.
 
-<a href="https://github.com/kekojones-ffn/aparcado/releases/latest/download/aparcado.apk"><img src="https://img.shields.io/badge/Download_APK-0.1_MB-7650F5?style=for-the-badge&logo=android&logoColor=white" height="42" alt="Download the APK"></a>
+<a href="https://github.com/kekojones-ffn/aparcado/releases/download/v1.13/aparcado-1.13.apk"><img src="https://img.shields.io/badge/Download_APK-0.1_MB-7650F5?style=for-the-badge&logo=android&logoColor=white" height="42" alt="Download the APK"></a>
 
 <a href="https://github.com/kekojones-ffn/aparcado/releases/latest"><img src="https://img.shields.io/github/v/release/kekojones-ffn/aparcado?style=flat&color=0B8799&label=version" alt="Latest version"></a>
 <img src="https://img.shields.io/badge/Android-13%2B-3DDC84?style=flat&logo=android&logoColor=white" alt="Android 13+">
@@ -110,7 +110,7 @@ It only reacts to the stereo you choose. **In someone else's car it does nothing
 
 You need **Android 13 or later** and a car with Bluetooth.
 
-1. [Download the APK](https://github.com/kekojones-ffn/aparcado/releases/latest/download/aparcado.apk) and open it.
+1. [Download the APK](https://github.com/kekojones-ffn/aparcado/releases/download/v1.13/aparcado-1.13.apk) and open it.
 2. Grant the permissions. Location must be **“Allow all the time”**, because the app works while closed.
 3. Choose your car stereo. That's it.
 
