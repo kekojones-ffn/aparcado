@@ -9,8 +9,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.location.Location;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.util.SizeF;
 import android.view.View;
@@ -28,10 +30,59 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Widget de inicio. Cada uno tiene su modo: datos o mapa. */
 public class Widget extends AppWidgetProvider {
     private static final String REFRESCAR = "com.kiko.aparcado.REFRESCAR", CARGAR = "com.kiko.aparcado.CARGAR",
-            ACERCAR = "com.kiko.aparcado.ACERCAR", ALEJAR = "com.kiko.aparcado.ALEJAR";
+            ACERCAR = "com.kiko.aparcado.ACERCAR", ALEJAR = "com.kiko.aparcado.ALEJAR",
+            OCULTAR = "com.kiko.aparcado.OCULTAR";
+    private static final long YO_MS = 5 * 60_000; // después, lo más probable es que ya no estés ahí
     private static final ExecutorService RED = Executors.newSingleThreadExecutor();
     private static final AtomicInteger cambios = new AtomicInteger(); // cambios de zoom en marcha
     private static final int FIJO = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+
+    // Solo en memoria: dónde está el usuario no se guarda.
+    static boolean buscandoYo;
+    private static boolean falloYo;
+    private static Location yo;
+
+    /** Resultado de buscar al usuario; null si no se ha encontrado. */
+    static void ubicado(Context c, Location l) {
+        Datos datos = new Datos(c);
+        List<Sitio> sitios = datos.sitios();
+        buscandoYo = false;
+        yo = l;
+        falloYo = l == null;
+        if (l != null && !sitios.isEmpty()) {
+            Sitio s = sitios.get(0);
+            int zoom = datos.zoom(), elegido = datos.zoomAntes() != 0 ? datos.zoomAntes() : zoom;
+            int nuevo = Mapa.zoomPara(s, l.getLatitude(), l.getLongitude(), elegido);
+            if (nuevo != zoom) {
+                datos.zoomAntes(nuevo == elegido ? 0 : elegido);
+                datos.zoom(nuevo);
+                if (!Mapa.hay(c, s.id, nuevo)) MapaJob.programar(c, s.id, nuevo, true);
+            }
+        }
+        // Sin despertar el móvil: basta con que se quite cuando se vuelva a mirar.
+        c.getSystemService(AlarmManager.class).set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + YO_MS,
+                PendingIntent.getBroadcast(c, 0, new Intent(c, Widget.class).setAction(OCULTAR), FIJO));
+        actualizar(c);
+    }
+
+    private static void ocultarYo(Context c) {
+        yo = null;
+        falloYo = false;
+        Datos datos = new Datos(c);
+        if (datos.zoomAntes() != 0) {
+            datos.zoom(datos.zoomAntes());
+            datos.zoomAntes(0);
+        }
+        actualizar(c);
+    }
+
+    /** «A 230 m del coche», en línea recta. */
+    private static String distancia(Context c, Sitio s) {
+        float[] m = new float[1];
+        Location.distanceBetween(s.lat, s.lon, yo.getLatitude(), yo.getLongitude(), m);
+        if (m[0] < 15) return c.getString(R.string.yo_junto);
+        return m[0] < 1000 ? c.getString(R.string.yo_metros, Math.round(m[0] / 10) * 10) : c.getString(R.string.yo_km, m[0] / 1000);
+    }
 
     @Override public void onReceive(Context c, Intent i) {
         if (REFRESCAR.equals(i.getAction()) || Intent.ACTION_LOCALE_CHANGED.equals(i.getAction())) actualizar(c);
@@ -42,6 +93,8 @@ public class Widget extends AppWidgetProvider {
             cambiarZoom(c, 1);
         } else if (ALEJAR.equals(i.getAction())) {
             cambiarZoom(c, -1);
+        } else if (OCULTAR.equals(i.getAction())) {
+            ocultarYo(c);
         } else super.onReceive(c, i);
     }
 
@@ -53,6 +106,7 @@ public class Widget extends AppWidgetProvider {
         if (l.isEmpty() || zoom < Mapa.ZOOM_MIN || zoom > Mapa.ZOOM_MAX) return;
         Sitio s = l.get(0);
         datos.zoom(zoom);
+        datos.zoomAntes(0); // lo ha elegido el usuario
         cambios.incrementAndGet();
         actualizar(c);
         Handler h = new Handler(Looper.getMainLooper());
@@ -99,7 +153,7 @@ public class Widget extends AppWidgetProvider {
         boolean hayMapa = false;
         int zoom = datos.zoom();
         for (int id : ids) hayMapa |= datos.widgetMapa(id);
-        Bitmap mapa = hayMapa && s != null ? Mapa.imagen(c, s, zoom) : null;
+        Bitmap mapa = hayMapa && s != null ? Mapa.imagen(c, s, zoom, yo) : null;
         for (int id : ids) {
             boolean modoMapa = datos.widgetMapa(id);
             Bitmap b = modoMapa ? mapa : null;
@@ -138,6 +192,10 @@ public class Widget extends AppWidgetProvider {
             fondo(v, R.id.zoom, d.fondo & 0xFFFFFF | alfa, n.fondo & 0xFFFFFF | alfa);
             botonZoom(c, v, R.id.alejar, ALEJAR, R.string.alejar, datos.zoom() > Mapa.ZOOM_MIN, d, n);
             botonZoom(c, v, R.id.acercar, ACERCAR, R.string.acercar, datos.zoom() < Mapa.ZOOM_MAX, d, n);
+            color(v, R.id.yo, "setColorFilter", d.texto, n.texto);
+            v.setContentDescription(R.id.yo, c.getString(R.string.yo));
+            v.setOnClickPendingIntent(R.id.yo, PendingIntent.getForegroundService(c, 1, // 0 es «Guardar ahora»
+                    new Intent(c, UbicacionService.class).putExtra("modo", UbicacionService.YO), FIJO));
         } else {
             fondo(v, R.id.icono, d.icono1, n.icono1);
             color(v, R.id.llegar_texto, "setTextColor", d.sobreAcento, n.sobreAcento);
@@ -147,6 +205,8 @@ public class Widget extends AppWidgetProvider {
         v.setTextViewText(R.id.titulo, s == null ? c.getString(R.string.sin_guardar) : s.fechaCorta(c));
         v.setTextViewText(R.id.detalle, s == null ? c.getString(R.string.sin_ubicacion) : !s.confirmado ? c.getString(R.string.sin_confirmar)
                 : !s.nota.isEmpty() ? s.nota : datos.conectado() ? c.getString(R.string.ultimo) : c.getString(R.string.aqui));
+        if (mapa != null && (buscandoYo || falloYo || yo != null)) v.setTextViewText(R.id.detalle,
+                buscandoYo ? c.getString(R.string.yo_buscando) : falloYo ? c.getString(R.string.yo_fallo) : distancia(c, s));
         v.setViewVisibility(R.id.llegar, s == null || pequeno && cargar ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.guardar, pequeno && s != null && !cargar ? View.GONE : View.VISIBLE);
 

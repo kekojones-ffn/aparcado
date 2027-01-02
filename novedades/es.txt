@@ -1,6 +1,7 @@
 # 1.13
 ## Novedad
 - reloj | Historial más corto | La pantalla principal enseña los 3 anteriores. En «Ver todo» están todos, por meses y con buscador.
+- yo | Tu ubicación en el widget | Un botón en el de mapa enseña dónde estás y a qué distancia tienes el coche.
 - lugar | Corregir el punto | Si el GPS falla, mueve el mapa hasta donde está el coche.
 - guardar | Copia de seguridad | Exporta tus sitios, notas y fotos a un archivo con contraseña y recupéralos en otro móvil.
 - escudo | Código abierto | Aparcado tiene ahora licencia GPL-3.0.

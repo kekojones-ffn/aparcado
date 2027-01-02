@@ -39,6 +39,9 @@ class Datos {
     void widgetMapa(int id, boolean mapa) { prefs.edit().putBoolean("widget_mapa_" + id, mapa).commit(); }
     int zoom() { return prefs.getInt("zoom", Mapa.ZOOM_INICIAL); }
     void zoom(int nivel) { prefs.edit().putInt("zoom", nivel).commit(); }
+    /** Nivel elegido por el usuario mientras el widget se aleja para enseñar dónde está. 0 si no se ha alejado. */
+    int zoomAntes() { return prefs.getInt("zoom_antes", 0); }
+    void zoomAntes(int nivel) { prefs.edit().putInt("zoom_antes", nivel).commit(); }
     void olvidarWidget(int id) { prefs.edit().remove("widget_mapa_" + id).commit(); }
 
     int versionNueva() { return Version.antigua(prefs.getInt("version", 0)); }

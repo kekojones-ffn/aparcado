@@ -68,7 +68,7 @@ def principal(L, tema='aurora', foto=True):
         + (f'<div class="foto">{GARAJE}</div>' if foto else '')
         + f'<div class="f">{boton(t,"ruta",a["como_llegar"],True)}{boton(t,"mapa",a["mapa"])}</div><div class="f">{boton(t,"nota",a["nota"])}{boton(t,"foto",a["foto"])}</div>')
     s += f'<div class="f" style="margin-top:12px">{boton(t,"guardar",a["guardar_ahora"])}</div><h2>{a["historial"]}</h2>'
-    s += panel(t, cab(t, 'lugar', t['i1'], a['hoy_ejemplo'], nota)) + panel(t, cab(t, 'lugar', t['i1'], a['ayer'].replace('%1$s', '9:10'), otra)) + panel(t, cab(t, 'lugar', t['i1'], a['ayer'].replace('%1$s', '8:02'), pr(9)))
+    s += panel(t, cab(t, 'lugar', t['i1'], a['ayer'].replace('%1$s', '9:10'), otra)) + panel(t, cab(t, 'lugar', t['i1'], a['ayer'].replace('%1$s', '8:02'), pr(9))) + panel(t, cab(t, 'lugar', t['i1'], a['ayer'].replace('%1$s', '7:40'), pr(5)))
     return s + '</div>'
 
 PAPEL = 'background:radial-gradient(circle at 80% 12%,#7650f5,transparent 55%),radial-gradient(circle at 5% 60%,#0b8799,transparent 55%),radial-gradient(circle at 95% 95%,#c43b8e,transparent 50%),#17133a'
@@ -82,7 +82,7 @@ def pregunta(L):
 def wmapa(L):
     a = APP[L]
     q = lambda i: f'<div class="wq">{ic(i,18)}</div>'
-    return f'<div class="wm">{MAPA}<div class="pin">{ic("auto",22)}</div><div class="wz">{ic("menos",18)}{ic("mas",18)}</div><div class="wb"><div><b>{a["hoy_ejemplo"]}</b><small>{a["nota_ejemplo"].rstrip("…")}</small></div><div class="wq">{ic("guardar",18)}</div><div class="wq" style="background:#fff">{ic("ruta",18,"#2a1f6b")}</div></div></div>'
+    return f'<div class="wm">{MAPA}<div class="pin">{ic("auto",22)}</div><div class="wz">{ic("menos",18)}{ic("mas",18)}{ic("yo",18)}</div><div class="yo"></div><div class="wb"><div><b>{a["hoy_ejemplo"]}</b><small>{a["yo_metros"].replace("%1$d","120")}</small></div><div class="wq">{ic("guardar",18)}</div><div class="wq" style="background:#fff">{ic("ruta",18,"#2a1f6b")}</div></div></div>'
 def widgets(L):
     a, t = APP[L], TEMAS['aurora']
     datos = f'<div class="wd">{cab(t,"auto",t["i1"],a["hoy_ejemplo"],a["nota_ejemplo"].rstrip("…"))}<div class="f">{boton(t,"ruta",a["como_llegar"],True)}{boton(t,"guardar",a["guardar_ahora"])}</div></div>'
@@ -106,7 +106,7 @@ small{{display:block;font-size:13.5px;line-height:1.35;margin-top:2px}}.red{{wid
 .reloj{{font-size:92px;font-weight:300;text-align:center;margin-top:84px;letter-spacing:-3px}}.dia{{text-align:center;font-size:18px;margin-bottom:56px}}
 .noti{{background:#262338f2;border-radius:28px;padding:18px;box-shadow:0 14px 40px #0006}}.noti b{{font-size:18px;display:block;margin-top:12px}}.noti small{{color:#d6d4e6;font-size:14px;margin-top:4px}}.nc{{display:flex;gap:9px;align-items:center;font-size:13px;color:#d6d4e6}}.na{{display:flex;gap:22px;margin-top:18px}}.na i{{font-style:normal;font-weight:600;font-size:15px;color:#c9bcff}}
 .wm{{height:236px;border-radius:28px;overflow:hidden;position:relative;box-shadow:0 12px 34px #0005}}.pin{{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#7650f5;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 0 0 10px #7650f540}}
-.wz{{position:absolute;left:12px;top:12px;background:#17133ae6;border-radius:16px;display:flex;gap:16px;padding:10px 13px}}.wb{{position:absolute;left:10px;right:10px;bottom:10px;background:#17133af0;border-radius:20px;padding:9px 10px 9px 16px;display:flex;gap:8px;align-items:center}}.wb>div:first-child{{flex:1}}.wq{{width:40px;height:40px;border-radius:14px;background:#ffffff2e;display:grid;place-items:center}}
+.yo{{position:absolute;left:73%;top:35%;width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 9px #1a73e833}}.wz{{position:absolute;left:12px;top:12px;background:#17133ae6;border-radius:16px;display:flex;gap:16px;padding:10px 13px}}.wb{{position:absolute;left:10px;right:10px;bottom:10px;background:#17133af0;border-radius:20px;padding:9px 10px 9px 16px;display:flex;gap:8px;align-items:center}}.wb>div:first-child{{flex:1}}.wq{{width:40px;height:40px;border-radius:14px;background:#ffffff2e;display:grid;place-items:center}}
 .wd{{background:#17133ae6;border-radius:28px;padding:16px;box-shadow:0 12px 34px #0005}}.apps{{position:absolute;bottom:40px;left:26px;right:26px;display:flex;justify-content:space-between}}.apps i{{width:58px;height:58px;border-radius:50%}}
 .vis{{height:523px;margin-top:48px;position:relative;overflow:hidden}}.osc{{position:absolute;inset:0;background:#05060a80}}.vis span{{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#000a;border-radius:16px;padding:7px 14px;font-size:14px;white-space:nowrap}}.cm{{display:flex;justify-content:center;align-items:center;gap:44px;margin-top:56px}}.cr{{width:56px;height:56px;border-radius:50%;background:#fff3;display:grid;place-items:center}}.disp{{width:80px;height:80px;border-radius:50%;background:#fff;border:6px solid #8a8a8a}}
 .cartel{{width:640px;height:1180px;border-radius:44px;overflow:hidden;color:#fff;text-align:center;padding:62px 36px 0;display:flex;flex-direction:column;align-items:center}}.cartel h3{{font-size:50px;line-height:1.08;letter-spacing:-1px;font-weight:800}}.cartel h4{{font-size:25px;font-weight:400;line-height:1.35;margin:16px 0 40px;color:#e8e7fa}}

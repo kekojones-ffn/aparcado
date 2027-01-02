@@ -18,7 +18,7 @@ import android.util.Log;
 
 /** Toma la ubicación en cuanto se apaga la radio y pregunta si guardarla. */
 public class UbicacionService extends Service implements LocationListener {
-    static final int AUTO = 0, PRUEBA = 1, MANUAL = 2;
+    static final int AUTO = 0, PRUEBA = 1, MANUAL = 2, YO = 3; // YO: dónde está el usuario, para el widget; no guarda nada
     // Android enseña la notificación del servicio si dura más de 10 s.
     private static final long BUSQUEDA_MS = 9_000, CORTE_MS = 120_000;
     private static final long MAX_ANTIGUA_MS = 15 * 60_000;
@@ -50,6 +50,7 @@ public class UbicacionService extends Service implements LocationListener {
     /** El coche ha vuelto a conectarse: era un corte, o ya te has ido. */
     static void cancelar(Context c) {
         if (activo != null) activo.cerrar();
+        if (Widget.buscandoYo) { Widget.buscandoYo = false; Widget.actualizar(c); }
         olvidarReciente(c);
     }
 
@@ -62,11 +63,15 @@ public class UbicacionService extends Service implements LocationListener {
             stopSelf();
             return START_NOT_STICKY;
         }
+        int pedido = i.getIntExtra("modo", AUTO);
+        if (pedido == YO && activo != null) return START_NOT_STICKY; // no interrumpe otra búsqueda
         // Un segundo corte seguido sustituye al primero.
         if (activo != null) limpiar();
-        olvidarReciente(this);
+        if (pedido != YO) olvidarReciente(this);
         activo = this;
-        modo = i.getIntExtra("modo", AUTO);
+        modo = pedido;
+        Widget.buscandoYo = modo == YO;
+        if (modo == YO) Widget.actualizar(this);
         id = System.currentTimeMillis();
         inicio = SystemClock.elapsedRealtime();
         mejor = null; sitio = null; buscado = false;
@@ -104,6 +109,11 @@ public class UbicacionService extends Service implements LocationListener {
         if (buscado) return;
         buscado = true;
         lm.removeUpdates(this);
+        if (modo == YO) {
+            cerrar();
+            Widget.ubicado(this, mejor);
+            return;
+        }
         boolean antigua = mejor == null;
         if (antigua) mejor = ultimaConocida();
         if (mejor != null) {
@@ -157,7 +167,9 @@ public class UbicacionService extends Service implements LocationListener {
 
     @Override public void onDestroy() {
         limpiar();
-        if (activo == this) activo = null;
+        if (activo != this) return;
+        activo = null;
+        if (Widget.buscandoYo) { Widget.buscandoYo = false; Widget.actualizar(this); } // cerrado a medias por Android
     }
 
     @Override public void onProviderEnabled(String p) {}

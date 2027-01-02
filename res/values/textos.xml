@@ -118,6 +118,12 @@
     <string name="hoy_ejemplo">Today, 18:42</string>
     <string name="acercar">Zoom in</string>
     <string name="alejar">Zoom out</string>
+    <string name="yo">Show where I am</string>
+    <string name="yo_buscando">Finding where you are…</string>
+    <string name="yo_fallo">Can’t find your location</string>
+    <string name="yo_junto">You are next to the car</string>
+    <string name="yo_metros">%1$d m from the car</string>
+    <string name="yo_km">%1$.1f km from the car</string>
     <string name="nota">Note</string>
     <string name="nota_ejemplo">Level −2, space 45…</string>
     <string name="foto">Photo</string>

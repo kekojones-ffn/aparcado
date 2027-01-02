@@ -61,7 +61,7 @@ Solo reacciona a la radio que elijas. **En el coche de otra persona no hace nada
 
 ### 🗺️ Verlo de un vistazo
 
-- Widget de mapa con botones para acercar y alejar
+- Widget de mapa con botones para acercar, alejar y ver dónde estás
 - Widget de datos con la hora y los botones
 - Tu nota, a la vista en los dos
 

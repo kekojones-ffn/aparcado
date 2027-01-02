@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 
 /** Mapa a pantalla completa para corregir dónde está el coche: se mueve el mapa bajo un marcador fijo. */
 public class PuntoActivity extends Pantalla {
-    private static final int TESELA = 256, ZOOM_MAX = 19;
+    private static final int TESELA = 256, ZOOM_MAX = 22, ZOOM_TESELAS = 19; // OpenStreetMap acaba en 19: más allá se amplía la imagen
     private Vista vista;
     private Sitio sitio;
 
@@ -121,6 +121,8 @@ public class PuntoActivity extends Pantalla {
 
         double lon() { return x / ((1 << zoom) * (double) TESELA) * 360 - 180; }
 
+        private int nivel() { return Math.min(zoom, ZOOM_TESELAS); }
+
         void cambiarZoom(int paso) {
             int nuevo = Math.max(Mapa.ZOOM_MIN, Math.min(ZOOM_MAX, zoom + paso));
             double f = Math.pow(2, nuevo - zoom);
@@ -164,15 +166,16 @@ public class PuntoActivity extends Pantalla {
             c.save();
             c.translate(cx, cy);
             c.scale(ampliacion, ampliacion);
-            int n = 1 << zoom;
-            long desdeX = (long) Math.floor((x - cx / ampliacion) / TESELA), hastaX = (long) Math.floor((x + (getWidth() - cx) / ampliacion) / TESELA);
-            long desdeY = (long) Math.floor((y - cy / ampliacion) / TESELA), hastaY = (long) Math.floor((y + (getHeight() - cy) / ampliacion) / TESELA);
+            int nivel = nivel(), n = 1 << nivel;
+            double lado = TESELA * Math.pow(2, zoom - nivel);
+            long desdeX = (long) Math.floor((x - cx / ampliacion) / lado), hastaX = (long) Math.floor((x + (getWidth() - cx) / ampliacion) / lado);
+            long desdeY = (long) Math.floor((y - cy / ampliacion) / lado), hastaY = (long) Math.floor((y + (getHeight() - cy) / ampliacion) / lado);
             for (long ty = Math.max(0, desdeY); ty <= Math.min(n - 1, hastaY); ty++) {
                 for (long tx = desdeX; tx <= hastaX; tx++) {
-                    Bitmap b = tesela(zoom, Math.floorMod(tx, n), ty);
+                    Bitmap b = tesela(nivel, Math.floorMod(tx, n), ty);
                     if (b == null) continue;
-                    float izq = (float) (tx * TESELA - x), arr = (float) (ty * TESELA - y);
-                    Rect r = new Rect(Math.round(izq), Math.round(arr), Math.round(izq + TESELA), Math.round(arr + TESELA));
+                    double izq = tx * lado - x, arr = ty * lado - y;
+                    Rect r = new Rect((int) Math.round(izq), (int) Math.round(arr), (int) Math.round(izq + lado), (int) Math.round(arr + lado));
                     c.drawBitmap(b, null, r, pintura);
                 }
             }
@@ -180,8 +183,8 @@ public class PuntoActivity extends Pantalla {
 
             // La punta del marcador señala el centro.
             Drawable m = getDrawable(R.drawable.ic_lugar).mutate();
-            int lado = dp(52), punta = lado * 21 / 24;
-            m.setBounds((int) cx - lado / 2, (int) cy - punta, (int) cx + lado / 2, (int) cy - punta + lado);
+            int alto = dp(52), punta = alto * 21 / 24;
+            m.setBounds((int) cx - alto / 2, (int) cy - punta, (int) cx + alto / 2, (int) cy - punta + alto);
             m.setTint(tema.icono2);
             m.draw(c);
             pintura.setColor(tema.icono2);
@@ -205,7 +208,7 @@ public class PuntoActivity extends Pantalla {
             red.execute(() -> {
                 Bitmap nueva = null;
                 // Lo que ya no se ve no se pide: se habrá cambiado de nivel.
-                if (z == zoom) try {
+                if (z == nivel()) try {
                     nueva = Mapa.tesela(app, z, tx, ty);
                 } catch (IOException | RuntimeException e) {
                     Log.w("Aparcado", "No se pudo cargar el mapa", e);
@@ -214,7 +217,7 @@ public class PuntoActivity extends Pantalla {
                 post(() -> {
                     pedidas.remove(clave);
                     if (r != null) teselas.put(clave, r);
-                    else if (z == zoom) fallidas.add(clave);
+                    else if (z == nivel()) fallidas.add(clave);
                     invalidate();
                 });
             });

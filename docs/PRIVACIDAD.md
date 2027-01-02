@@ -8,7 +8,7 @@ Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
 
 **¿Y otras personas?** Quien tenga tu móvil desbloqueado puede abrir la app y ver el historial. El widget y las notificaciones también muestran datos del último sitio.
 
-**Cuándo se obtiene la ubicación.** Solo cuando el móvil se desconecta de la radio que has elegido, o cuando pulsas «Guardar ahora» o «Probar la pregunta». La app la busca durante 9 segundos como máximo y no registra tus trayectos. Si no hay señal, usa la última posición conocida por el móvil, de hasta 15 minutos antes.
+**Cuándo se obtiene la ubicación.** Solo cuando el móvil se desconecta de la radio que has elegido, o cuando pulsas «Guardar ahora», «Probar la pregunta» o el botón del widget de mapa que enseña dónde estás. La app la busca durante 9 segundos como máximo y no registra tus trayectos. Si no hay señal, usa la última posición conocida por el móvil, de hasta 15 minutos antes. Lo que obtiene el botón del widget no se guarda: se dibuja en el widget y se quita a los pocos minutos.
 
 **Cómo se procesa.** La app elige en el propio móvil la posición más precisa. La posición la calcula Android con GPS, wifi y redes móviles. Según los ajustes de ubicación del móvil, Google o el fabricante pueden intervenir en ese cálculo, y eso no depende de Aparcado.
 
@@ -31,7 +31,7 @@ Aparcado no tiene servidor, cuentas, anuncios ni estadísticas.
 | Destino | Cuándo | Qué recibe |
 |---|---|---|
 | GitHub | Al buscar o descargar versiones | Tu dirección IP. Ninguna ubicación |
-| OpenStreetMap | Con el widget en modo mapa: al guardar un sitio, cargar el mapa o cambiar el zoom. Y al usar «Corregir el punto», con o sin widget | Tu dirección IP y qué zona del mapa necesitas (unas calles alrededor), no el punto exacto |
+| OpenStreetMap | Con el widget en modo mapa: al guardar un sitio, cargar el mapa, cambiar el zoom o ver dónde estás si hay que alejar el mapa. Y al usar «Corregir el punto», con o sin widget | Tu dirección IP y qué zona del mapa necesitas (desde unas calles hasta unos kilómetros alrededor del coche), no el punto exacto ni dónde estás tú |
 | Tu app de mapas o Google Maps | Al pulsar «Mapa» o «Cómo llegar» | Las coordenadas del sitio |
 | Donde tú lo guardes | Al exportar una copia de seguridad | El archivo cifrado |
 | La app y la persona que elijas | Al pulsar «Compartir» | Un enlace a Google Maps con las coordenadas y la nota, no la foto |

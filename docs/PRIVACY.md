@@ -8,7 +8,7 @@ Aparcado has no server, accounts, ads or analytics.
 
 **What about other people?** Anyone holding your unlocked phone can open the app and see the history. The widget and notifications also show details of the last spot.
 
-**When location is obtained.** Only when your phone disconnects from the car stereo you chose, or when you tap “Save now” or “Test the question”. The app looks for it for up to 9 seconds and does not record your trips. If there is no signal, it uses the phone's last known position, up to 15 minutes old.
+**When location is obtained.** Only when your phone disconnects from the car stereo you chose, or when you tap “Save now”, “Test the question” or the map widget button that shows where you are. The app looks for it for up to 9 seconds and does not record your trips. If there is no signal, it uses the phone's last known position, up to 15 minutes old. What the widget button obtains is not stored: it is drawn on the widget and removed after a few minutes.
 
 **How it is processed.** The app picks the most accurate position on the phone itself. Android works out the position using GPS, Wi-Fi and mobile networks. Depending on your phone's location settings, Google or the manufacturer may take part in that, which Aparcado does not control.
 
@@ -31,7 +31,7 @@ Aparcado has no server, accounts, ads or analytics.
 | Destination | When | What it receives |
 |---|---|---|
 | GitHub | When checking for or downloading updates | Your IP address. No location |
-| OpenStreetMap | With the widget in map mode: when you save a spot, load the map or change the zoom. And when you use “Correct the spot”, with or without the widget | Your IP address and which map area you need (a few streets around), not the exact spot |
+| OpenStreetMap | With the widget in map mode: when you save a spot, load the map, change the zoom or see where you are if the map has to zoom out. And when you use “Correct the spot”, with or without the widget | Your IP address and which map area you need (from a few streets to a few kilometres around the car), not the exact spot or where you are |
 | Your maps app or Google Maps | When you tap “Map” or “Directions” | The spot's coordinates |
 | Wherever you save it | When you export a backup | The encrypted file |
 | The app and person you choose | When you tap “Share” | A Google Maps link with the coordinates, and the note, not the photo |

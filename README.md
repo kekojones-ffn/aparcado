@@ -63,7 +63,7 @@ It only reacts to the stereo you choose. **In someone else's car it does nothing
 
 ### 🗺️ See it at a glance
 
-- Map widget with zoom buttons
+- Map widget with buttons to zoom and see where you are
 - Details widget with the time and buttons
 - Your note, visible on both
 

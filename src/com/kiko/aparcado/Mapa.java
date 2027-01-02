@@ -5,7 +5,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.drawable.Drawable;
+import android.location.Location;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -25,9 +27,10 @@ import java.util.concurrent.Future;
 
 /** Mapa de los alrededores del último sitio, con teselas de OpenStreetMap. Se guarda cifrado en el móvil. */
 class Mapa {
-    static final int ZOOM_MIN = 15, ZOOM_INICIAL = 17, ZOOM_MAX = 18;
+    static final int ZOOM_MIN = 13, ZOOM_INICIAL = 17, ZOOM_MAX = 18;
     private static final int TESELA = 256, ANCHO = 640, ALTO = 384;
     private static final long MAX_CACHE = 8_000_000, CADUCA_MS = 7 * 24 * 3600_000L;
+    private static final int AZUL = 0xFF1A73E8;
     private static final float ALTURA_COCHE = 0.4f; // algo por encima del centro: abajo va la barra
 
     private static String archivo(long id, int zoom) { return "mapa-" + id + "-" + zoom + ".png"; }
@@ -38,7 +41,7 @@ class Mapa {
      * El mapa guardado con el coche encima, o null si no hay ninguno de este sitio. Si falta el nivel pedido,
      * amplía o reduce el más cercano, para responder al momento mientras llega el bueno.
      */
-    static Bitmap imagen(Context c, Sitio s, int zoom) {
+    static Bitmap imagen(Context c, Sitio s, int zoom, Location yo) {
         int mejor = 0;
         for (int z = ZOOM_MIN; z <= ZOOM_MAX; z++)
             if (hay(c, s.id, z) && (mejor == 0 || Math.abs(z - zoom) < Math.abs(mejor - zoom))) mejor = z;
@@ -66,7 +69,54 @@ class Mapa {
         Drawable coche = c.getDrawable(R.drawable.ic_auto);
         coche.setBounds((int) x - 14, (int) y - 14, (int) x + 14, (int) y + 14);
         coche.draw(lienzo);
+        if (yo != null) pintarYo(lienzo, p, s, zoom, yo, metrosPorPixel);
         return b;
+    }
+
+    /** Lo que se ve seguro del mapa, respecto al coche: el widget recorta los bordes y tiene botones arriba y una barra abajo. */
+    private static final int LADO = 250, ARRIBA = 85, ABAJO = 80;
+
+    /** Cuántas veces hay que acercarse al coche para caber en la zona visible: 1 o menos si ya se cabe. */
+    private static double exceso(double dx, double dy) {
+        return Math.max(Math.abs(dx) / LADO, dy < 0 ? -dy / ARRIBA : dy / ABAJO);
+    }
+
+    /** El nivel más cercano, sin pasar de «max», en el que se ven el coche y ese punto. Si no hay ninguno, «max». */
+    static int zoomPara(Sitio s, double lat, double lon, int max) {
+        for (int z = max; z >= ZOOM_MIN; z--)
+            if (exceso(pixelX(lon, z) - pixelX(s.lon, z), pixelY(lat, z) - pixelY(s.lat, z)) <= 1) return z;
+        return max;
+    }
+
+    /** Punto azul, o una flecha en el borde si queda fuera. */
+    private static void pintarYo(Canvas c, Paint p, Sitio s, int zoom, Location yo, double metrosPorPixel) {
+        double dx = pixelX(yo.getLongitude(), zoom) - pixelX(s.lon, zoom), dy = pixelY(yo.getLatitude(), zoom) - pixelY(s.lat, zoom);
+        double exceso = exceso(dx, dy);
+        boolean fuera = exceso > 1;
+        float x = ANCHO / 2f + (float) (fuera ? dx / exceso : dx), y = ALTO * ALTURA_COCHE + (float) (fuera ? dy / exceso : dy);
+        if (fuera) {
+            Path flecha = new Path();
+            flecha.moveTo(20, 0);
+            flecha.lineTo(-13, -15);
+            flecha.lineTo(-6, 0);
+            flecha.lineTo(-13, 15);
+            flecha.close();
+            c.save();
+            c.translate(x, y);
+            c.rotate((float) Math.toDegrees(Math.atan2(dy, dx)));
+            p.setColor(0xFFFFFFFF);
+            c.drawCircle(0, 0, 26, p);
+            p.setColor(AZUL);
+            c.drawPath(flecha, p);
+            c.restore();
+            return;
+        }
+        p.setColor(AZUL & 0xFFFFFF | 0x33000000);
+        c.drawCircle(x, y, (float) Math.min(120, yo.getAccuracy() / metrosPorPixel), p);
+        p.setColor(0xFFFFFFFF);
+        c.drawCircle(x, y, 14, p);
+        p.setColor(AZUL);
+        c.drawCircle(x, y, 10, p);
     }
 
     static double pixelX(double lon, int zoom) { return (lon + 180) / 360 * (1 << zoom) * TESELA; }

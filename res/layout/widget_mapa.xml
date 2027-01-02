@@ -16,6 +16,9 @@
         <ImageView android:id="@+id/acercar" android:layout_width="42dp" android:layout_height="40dp"
             android:paddingHorizontal="11dp" android:paddingVertical="10dp" android:src="@drawable/ic_mas"
             android:contentDescription="@string/acercar"/>
+        <ImageView android:id="@+id/yo" android:layout_width="42dp" android:layout_height="40dp"
+            android:paddingHorizontal="11dp" android:paddingVertical="10dp" android:src="@drawable/ic_yo"
+            android:contentDescription="@string/yo"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/barra" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_gravity="bottom" android:layout_margin="8dp" android:padding="6dp"

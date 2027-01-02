@@ -118,6 +118,12 @@
     <string name="hoy_ejemplo">Hoy, 18:42</string>
     <string name="acercar">Acercar el mapa</string>
     <string name="alejar">Alejar el mapa</string>
+    <string name="yo">Ver dónde estoy</string>
+    <string name="yo_buscando">Buscando dónde estás…</string>
+    <string name="yo_fallo">No encuentro tu ubicación</string>
+    <string name="yo_junto">Estás junto al coche</string>
+    <string name="yo_metros">A %1$d m del coche</string>
+    <string name="yo_km">A %1$.1f km del coche</string>
     <string name="nota">Nota</string>
     <string name="nota_ejemplo">Planta −2, plaza 45…</string>
     <string name="foto">Foto</string>

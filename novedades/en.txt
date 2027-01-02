@@ -1,6 +1,7 @@
 # 1.13
 ## New
 - reloj | Shorter history | The main screen shows the previous 3. "See all" has every spot, by month and with search.
+- yo | Your location on the widget | A button on the map widget shows where you are and how far the car is.
 - lugar | Correct the spot | If the GPS gets it wrong, move the map to where the car is.
 - guardar | Backup | Export your spots, notes and photos to a password-protected file and restore them on another phone.
 - escudo | Open source | Aparcado is now licensed under GPL-3.0.
